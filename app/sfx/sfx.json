@@ -1,0 +1,129 @@
+{
+ "sizzle": [
+  {
+   "file": "sizzle-1.mp3",
+   "title": "Frying Pan Sizzle",
+   "author": "BenjaminNelan",
+   "license": "CC0",
+   "url": "https://freesound.org/people/BenjaminNelan/sounds/353124",
+   "dur": 24.969
+  },
+  {
+   "file": "sizzle-2.mp3",
+   "title": "Sizzle.wav",
+   "author": "CHEATSman115",
+   "license": "CC0",
+   "url": "https://freesound.org/people/CHEATSman115/sounds/234124",
+   "dur": 1.919
+  }
+ ],
+ "chop": [
+  {
+   "file": "chop-1.mp3",
+   "title": "Cutting Lemon Or Orange",
+   "author": "IENBA",
+   "license": "CC0",
+   "url": "https://freesound.org/people/IENBA/sounds/703058",
+   "dur": 5.243
+  },
+  {
+   "file": "chop-2.mp3",
+   "title": "Tabla_Picar_Lento.wav",
+   "author": "eldiariosonoro_",
+   "license": "CC0",
+   "url": "https://freesound.org/people/eldiariosonoro_/sounds/540380",
+   "dur": 5.124
+  },
+  {
+   "file": "chop-3.mp3",
+   "title": "Tabla_Picar_Rapido.wav",
+   "author": "eldiariosonoro_",
+   "license": "CC0",
+   "url": "https://freesound.org/people/eldiariosonoro_/sounds/540379",
+   "dur": 5.374
+  }
+ ],
+ "boil": [
+  {
+   "file": "boil-1.mp3",
+   "title": "Boiling Pot of Water",
+   "author": "monsterthing",
+   "license": "CC0",
+   "url": "https://freesound.org/people/monsterthing/sounds/456382",
+   "dur": 14.381
+  }
+ ],
+ "pour": [
+  {
+   "file": "pour-1.mp3",
+   "title": "pouring water 2015.wav",
+   "author": "bart1234567",
+   "license": "CC0",
+   "url": "https://freesound.org/people/bart1234567/sounds/319963",
+   "dur": 1.845
+  },
+  {
+   "file": "pour-2.mp3",
+   "title": "Pour water into coffee cup.wav",
+   "author": "jakobhandersen",
+   "license": "CC0",
+   "url": "https://freesound.org/people/jakobhandersen/sounds/133828",
+   "dur": 5.966
+  }
+ ],
+ "crack": [
+  {
+   "file": "crack-1.mp3",
+   "title": "egg - crack 02.wav",
+   "author": "Anthousai",
+   "license": "CC0",
+   "url": "https://freesound.org/people/Anthousai/sounds/336612",
+   "dur": 1.992
+  },
+  {
+   "file": "crack-2.mp3",
+   "title": "Egg Crack",
+   "author": "davdud101",
+   "license": "CC0",
+   "url": "https://freesound.org/people/davdud101/sounds/150479",
+   "dur": 0.609
+  }
+ ],
+ "whisk": [],
+ "coin": [
+  {
+   "file": "coin-1.mp3",
+   "title": "Cash register",
+   "author": "MaoDin204",
+   "license": "CC0",
+   "url": "https://freesound.org/people/MaoDin204/sounds/721774",
+   "dur": 1.072
+  }
+ ],
+ "clink": [
+  {
+   "file": "clink-1.mp3",
+   "title": "SPOON DROP on WOODEN TABLE.wav",
+   "author": "KerryPeter",
+   "license": "CC0",
+   "url": "https://freesound.org/people/KerryPeter/sounds/626743",
+   "dur": 2.666
+  },
+  {
+   "file": "clink-2.mp3",
+   "title": "teacup three taps",
+   "author": "nikerk",
+   "license": "CC0",
+   "url": "https://freesound.org/people/nikerk/sounds/764773",
+   "dur": 1.388
+  },
+  {
+   "file": "clink-3.mp3",
+   "title": "teacup one click",
+   "author": "nikerk",
+   "license": "CC0",
+   "url": "https://freesound.org/people/nikerk/sounds/764770",
+   "dur": 0.583
+  }
+ ]
+}

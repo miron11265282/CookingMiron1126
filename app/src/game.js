@@ -3,10 +3,11 @@
 const G = window.G = {
   st: null, board: [], pan: null, pot: null, bowl: null, plate: null, orders: [], tool: 5,
   drag: null, stroke: null, stir: null, ptr: { x: 0, y: 0, down: false }, paused: true, t: 0, uid: 1, focus: 0,
-  floats: [], parts: [], steam: [], guest: null, react: null, busy: false
+  floats: [], parts: [], steam: [], guest: null, react: null, busy: false,
+  mod: { cut: 1, fry: 1, boil: 1, stir: 1, burn: 0, saltTol: 0, knifeR: 40 }
 };
 const SAVE_KEY = 'cookingmiron1126';
-const HOOK = { build: [], frame: [], serve: [], pay: [], day: [], down: [], move: [], up: [], key: [], take: [], refund: [], order: [], start: [], plate: [] };
+const HOOK = { judge: [], ach: [], build: [], frame: [], serve: [], pay: [], day: [], down: [], move: [], up: [], key: [], take: [], refund: [], order: [], start: [], plate: [] };
 const DEF = () => ({ day: 1, money: 0, served: 0, dayServed: 0, stars3: 0, tut: 0, gp: 0, table: 1, lang: 'ru', vol: .8, q: 2, best: {} });
 
 let app, root, L = {}, bgS, guestS, bubbleS, ticketS = [], bellS, knobS = [], toolS = [], cursorS, moneyT, dayT, cardTs = [], fx, fxSteam, potBroth, slashG;
@@ -136,7 +137,7 @@ function move(p) {
   if (G.stroke) G.stroke.pts.push(p);
   if (G.stir) {
     const z = Z[G.stir.c], a = Math.atan2(p.y - z.y, p.x - z.x);
-    if (G.stir.ang !== null) { let d = a - G.stir.ang; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; const dist = Math.hypot(p.x - z.x, p.y - z.y); if (dist < z.r + 20 && dist > 12) { G.stir.moved += Math.abs(d); const c = G.stir.c === 'plate' ? null : G[G.stir.c]; if (c && c.items.length) { const prev = c.stir; c.stir = Math.min(1.2, c.stir + Math.abs(d) / (TAU * (G.stir.whisk ? 4 : 5))); if ((c.stir * 10 | 0) !== (prev * 10 | 0)) G.stir.whisk ? SND.whisk() : SND.pop(); } } }
+    if (G.stir.ang !== null) { let d = a - G.stir.ang; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; const dist = Math.hypot(p.x - z.x, p.y - z.y); if (dist < z.r + 20 && dist > 12) { G.stir.moved += Math.abs(d); const c = G.stir.c === 'plate' ? null : G[G.stir.c]; if (c && c.items.length) { const prev = c.stir; c.stir = Math.min(1.2, c.stir + Math.abs(d) * G.mod.stir / (TAU * (G.stir.whisk ? 4 : 5))); if ((c.stir * 10 | 0) !== (prev * 10 | 0)) G.stir.whisk ? SND.whisk() : SND.pop(); } } }
     G.stir.ang = a;
   }
 }
@@ -186,7 +187,7 @@ function cutStroke(pts) {
   for (const it of G.board) {
     if (!INGR[it.k].cut) continue;
     let dmin = 1e9; for (let i = 1; i < pts.length; i++) dmin = Math.min(dmin, segDist(it, pts[i - 1], pts[i]));
-    if (dmin < 40 && it.cut < 8) { it.cut++; it.jump = .25; any = true; juice(it.x, it.y, INGR[it.k].flesh); }
+    if (dmin < G.mod.knifeR && it.cut < 8) { it.cut = Math.min(8, it.cut + G.mod.cut); it.jump = .25; any = true; juice(it.x, it.y, INGR[it.k].flesh); }
   }
   G.slash = { a, b, t: .25 };
   if (any) SND.chop(); TUTOR.check();
@@ -220,15 +221,16 @@ function judge(r, plate) {
       const cooked = pp.items.filter(x => x.k !== 'smetana'); if (cooked.length) {
         const lv = cooked.map(x => part.src === 'pot' ? x.a : part.flip ? Math.min(x.a, x.b) : Math.max(x.a, x.b)).reduce((a, b) => a + b, 0) / cooked.length;
         const mx = cooked.map(x => Math.max(x.a, x.b)).reduce((a, b) => Math.max(a, b), 0);
-        if (part.src !== 'pot' && mx > 1.7) { score -= 25; note('burnt'); }
+        if (part.src !== 'pot' && mx > 1.7 + G.mod.burn) { score -= 25; note('burnt'); }
         else if (lv < part.cook[0]) { score -= 20; note(part.flip && mx >= part.cook[0] ? 'noflip' : 'raw'); }
-        else if (lv > part.cook[1]) { score -= 15; note(part.src === 'pot' ? 'soft' : 'burnt'); }
+        else if (lv > part.cook[1] + G.mod.burn) { score -= 15; note(part.src === 'pot' ? 'soft' : 'burnt'); }
       }
     }
     if (part.stir && pp.stir < 1) { score -= 8; note('nostir'); }
   }
   const extraParts = plate.parts.length - used.size; if (extraParts > 0) { score -= 10 * extraParts; note('extra', T('лишнее на тарелке', 'extra stuff on the plate')); }
-  const ds = plate.salt - r.salt; if (ds) { score -= 10 * Math.min(3, Math.abs(ds)); note(ds < 0 ? 'salt0' : 'salt2'); }
+  let ds = plate.salt - r.salt; if (Math.abs(ds) <= G.mod.saltTol) ds = 0; if (ds) { score -= 10 * Math.min(3, Math.abs(ds)); note(ds < 0 ? 'salt0' : 'salt2'); }
+  HOOK.judge.forEach(f => { score = f(score, r, plate, notes); });
   score = Math.max(0, score);
   const stars = score >= 85 ? 3 : score >= 60 ? 2 : score >= 30 ? 1 : 0;
   return { score, stars, notes };
@@ -339,9 +341,9 @@ function frame(dt) {
 }
 function simulate(dt) {
   const ph = [0, .02, .045, .07][G.pan.heat];
-  for (const it of G.pan.items) it.a += dt * ph * (it.k === 'mix' ? .9 : 1);
-  const p = G.pot; if (p.heat) p.boil = Math.min(1.2, p.boil + dt * [0, .04, .09, .14][p.heat]); else p.boil = Math.max(0, p.boil - dt * .05);
-  if (p.boil >= 1) for (const it of p.items) it.a += dt * .022 * p.heat;
+  for (const it of G.pan.items) it.a += dt * ph * G.mod.fry * (it.k === 'mix' ? .9 : 1);
+  const p = G.pot; if (p.heat) p.boil = Math.min(1.2, p.boil + dt * [0, .04, .09, .14][p.heat] * G.mod.boil); else p.boil = Math.max(0, p.boil - dt * .05);
+  if (p.boil >= 1) for (const it of p.items) it.a += dt * .022 * p.heat * G.mod.boil;
   SND.set(G.pan.heat && G.pan.items.length ? G.pan.heat / 3 : 0, p.boil >= 1 ? p.heat / 3 : 0);
   TUTOR.tick();
 }

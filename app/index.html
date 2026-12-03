@@ -63,6 +63,9 @@ input[type=range]{width:240px;accent-color:var(--tomato)}
 .mk button:hover,.pr button:hover{background:var(--mustard)}
 .pr{display:flex;align-items:center;gap:8px}.pr b{min-width:70px;text-align:center;font-weight:400;font-variant-numeric:tabular-nums}
 .mk label{display:flex;gap:10px;align-items:center;cursor:pointer}.mk input{width:20px;height:20px;accent-color:var(--tomato)}
+.st{flex-wrap:wrap;margin-bottom:10px}.now{font-size:24px!important;color:var(--wall)}
+details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-height:260px;overflow:auto}.credits a{color:var(--wall);font-size:16px}
+.file{cursor:pointer;display:inline-block!important;border:3px solid var(--ink);padding:4px 12px;border-radius:10px 4px 10px 4px;background:#fff6e0;font-size:21px!important}.file input{display:none}
 #boot{position:fixed;inset:0;display:grid;place-items:center;background:#2f4a3a;color:#f6e9cf;font-size:40px;font-family:Neucha,sans-serif}
 @media (prefers-reduced-motion:reduce){.hint.pop{animation:none}.btn.big:hover{transform:none}}
 </style>
@@ -72,15 +75,16 @@ input[type=range]{width:240px;accent-color:var(--tomato)}
 <div id="hud"></div>
 <div id="boot">CookingMiron1126</div>
 <script src="lib/pixi.min.js"></script>
-<script>const GAME_VER = '0.2.0';</script>
+<script>const GAME_VER = '0.3.0';</script>
 <script src="src/data.js"></script>
 <script src="src/art.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/game.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/cafe.js"></script>
+<script src="src/radio.js"></script>
 <script>
-document.fonts.load('400 20px "Neucha"', 'Аа1').then(boot).then(() => { UI.init(); UI.menu(); document.getElementById('boot').remove(); })
+document.fonts.load('400 20px "Neucha"', 'Аа1').then(boot).then(() => RADIO.init()).then(() => { UI.init(); UI.menu(); document.getElementById('boot').remove(); })
   .catch(e => { document.getElementById('boot').textContent = 'Ошибка запуска: ' + e.message; console.error(e); });
 </script>
 </body>
