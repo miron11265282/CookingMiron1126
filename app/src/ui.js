@@ -61,10 +61,12 @@ window.UI = (() => {
     const card = el('div', 'card menu-card'); card.appendChild(el('h2', '', T('Пауза', 'Paused'))); o.appendChild(card);
     card.appendChild(btn(T('Вернуться к плите', 'Back to the stove'), () => { close('pause'); G.paused = false; }, 'big'));
     if (G.st.tut < TUT.length) card.appendChild(btn(T('Пропустить обучение', 'Skip the tutorial'), () => { TUTOR.skip(); close('pause'); G.paused = false; }));
+    if (typeof ONLINE !== 'undefined') card.appendChild(btn(T('Онлайн · O', 'Online · O'), () => { close('pause'); ONLINE.panel(); }));
+    if (typeof STORY !== 'undefined') card.appendChild(btn(T('Бабушкина тетрадь · K', 'Grandma’s notebook · K'), () => { close('pause'); STORY.book(); }));
     card.appendChild(btn(T('Настройки', 'Settings'), settings));
     card.appendChild(btn(T('В главное меню', 'Main menu'), () => { close('pause'); save(); menu(); }));
   }
-  function togglePause() { if ($('#settings')) return close('settings'); for (const id of ['market', 'menuedit']) if ($('#' + id)) { close(id); G.paused = false; return; } if (typeof CAFE !== 'undefined' && CAFE.hallOn) return CAFE.toggleHall(false); if ($('#menu') || $('#dayend')) return; if ($('#pause')) { close('pause'); G.paused = false; } else pause(); }
+  function togglePause() { if ($('#settings')) return close('settings'); for (const id of ['market', 'menuedit', 'radio', 'book', 'world', 'storybook', 'city', 'online']) if ($('#' + id)) { if (id === 'city') CITY.panel && document.querySelector('#city .card > .row .btn')?.click(); else { close(id); G.paused = false; } return; } if ($('#comic') || $('#decide')) return; if (typeof CAFE !== 'undefined' && CAFE.hallOn) return CAFE.toggleHall(false); if ($('#menu') || $('#dayend')) return; if ($('#pause')) { close('pause'); G.paused = false; } else pause(); }
   function hint(on) {
     let h = $('#hint'); if (!on) { h?.remove(); return; }
     if (!h) { h = el('div', 'note hint'); h.id = 'hint'; hud.appendChild(h); }

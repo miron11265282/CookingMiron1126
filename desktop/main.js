@@ -1,6 +1,7 @@
 // Окно игры: полный экран, F11 — оконный режим, автообновление установленной версии.
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron');
 const path = require('path');
+const fs = require('fs');
 let autoUpdater = null;
 try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
 Menu.setApplicationMenu(null);
@@ -9,7 +10,7 @@ let win;
 function create() {
   win = new BrowserWindow({
     width: 1600, height: 900, fullscreen: true, show: false, backgroundColor: '#2f4a3a', title: 'CookingMiron1126',
-    icon: path.join(__dirname, 'app', 'icon-512.png'), webPreferences: { contextIsolation: true, backgroundThrottling: false }
+    icon: path.join(__dirname, 'app', 'icon-512.png'), webPreferences: { contextIsolation: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') }
   });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
@@ -27,5 +28,10 @@ function setupUpdates() {
   autoUpdater.on('error', () => {});
   setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 4000);
 }
+let hubT = null;
+ipcMain.on('hub-report', (_, d) => {
+  clearTimeout(hubT);
+  hubT = setTimeout(() => { try { const dir = path.join(app.getPath('appData'), 'MironHub', 'games'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'cooking.json'), JSON.stringify(d)); } catch (e) {} }, 500);
+});
 app.whenReady().then(() => { create(); setupUpdates(); });
 app.on('window-all-closed', () => app.quit());

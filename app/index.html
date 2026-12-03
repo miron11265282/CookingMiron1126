@@ -101,6 +101,8 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 .bed select{font:inherit;font-size:17px;padding:4px 8px;border:2.5px solid var(--ink);border-radius:10px;background:#fffaf0}
 #pond{display:block;margin:0 auto;border:3px solid var(--ink);border-radius:10px;max-width:100%}
 #goal[hidden]{display:none}
+ol.board{margin:0;padding:0;list-style:none;counter-reset:b}ol.board li{counter-increment:b;display:flex;gap:12px;align-items:baseline;padding:6px 8px;border-bottom:2px dashed #c9b48a;font-variant-numeric:tabular-nums}ol.board li::before{content:counter(b);min-width:28px;color:#8a6a4a}ol.board li.me{background:#f2c14e;border-radius:8px}ol.board li small{margin-left:auto}ol.board li span{color:#6b4128}
+.row.left{justify-content:flex-start;gap:10px}.online select,.online input:not([type]){font:inherit;font-size:19px;padding:5px 10px;border:2.5px solid var(--ink);border-radius:10px;background:#fffaf0;margin-top:4px}.online input:not([type]){width:100%}.decor.cafes img{width:160px;height:96px}
 </style>
 </head>
 <body>
@@ -108,7 +110,7 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 <div id="hud"></div>
 <div id="boot">CookingMiron1126</div>
 <script src="lib/pixi.min.js"></script>
-<script>const GAME_VER = '0.7.0';</script>
+<script>const GAME_VER = '0.8.0';</script>
 <script src="src/data.js"></script>
 <script src="src/art.js"></script>
 <script src="src/audio.js"></script>
@@ -120,6 +122,7 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 <script src="src/world.js"></script>
 <script src="src/story.js"></script>
 <script src="src/city.js"></script>
+<script src="src/online.js"></script>
 <script>
 document.fonts.load('400 20px "Neucha"', 'Аа1').then(boot).then(() => RADIO.init()).then(() => { UI.init(); UI.menu(); document.getElementById('boot').remove(); })
   .catch(e => { document.getElementById('boot').textContent = 'Ошибка запуска: ' + e.message; console.error(e); });
