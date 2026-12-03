@@ -49,10 +49,10 @@ const PROG = (() => {
     lamp: { ru: 'Лампы в зале', en: 'Hall lamps', items: COLORS.slice(0, 10).map(c => ({ ...c, p: 110 })) },
     curtain: { ru: 'Шторы на кухне', en: 'Kitchen curtains', items: COLORS.map(c => ({ ...c, p: 90 })) },
     rug: { ru: 'Коврики в зале', en: 'Hall rugs', items: COLORS.map(c => ({ ...c, p: 100 })) },
-    clock: { ru: 'Часы на кухне', en: 'Kitchen clock', items: COLORS.slice(0, 6).map(c => ({ ...c, p: 130 })) },
+    clock: { ru: 'Часы на кухне', en: 'Kitchen clock', items: COLORS.slice(0, 8).map(c => ({ ...c, p: 130 })) },
     garland: { ru: 'Гирлянды', en: 'Garlands', items: COLORS.slice(0, 6).map(c => ({ ...c, p: 80 })) },
     sign: { ru: 'Цвет вывески', en: 'Sign colour', items: COLORS.slice(0, 10).map(c => ({ ...c, p: 60 })) },
-    knob: { ru: 'Ручки плиты', en: 'Stove knobs', items: COLORS.slice(0, 6).map(c => ({ ...c, p: 40 })) },
+    knob: { ru: 'Ручки плиты', en: 'Stove knobs', items: COLORS.slice(0, 10).map(c => ({ ...c, p: 40 })) },
     radio: { ru: 'Корпус радио', en: 'Radio case', items: COLORS.slice(0, 8).map(c => ({ ...c, p: 50 })) },
     collar: { ru: 'Ошейник кота', en: 'Cat collar', items: COLORS.slice(0, 8).map(c => ({ ...c, p: 30 })) }
   };
@@ -68,7 +68,7 @@ const PROG = (() => {
   window.DECOR_DRAW = c => {
     const cur = DEC('curtain'); if (cur) for (const s of [-1, 1]) { const x = s < 0 ? 1166 : 1554; const p = []; for (let i = 0; i <= 10; i++) p.push([x + s * (-Math.sin(i / 10 * Math.PI) * 10), 18 + i * 22]); p.push([x + s * 34, 238], [x + s * 30, 18]); body(c, p, cur.h, { seed: 990, f: .1, k: .4, tex: b => { c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 3; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(b.x + k * b.w / 4, b.y); c.lineTo(b.x + k * b.w / 4, b.y + b.h); c.stroke(); } } }); }
     const cl = DEC('clock'); if (cl) { body(c, blob(1100, 70, 38, 38, .02, 991, 24), cl.h, { seed: 991, f: .1 }); body(c, blob(1100, 70, 30, 30, .02, 992, 24), '#f6efe2', { cast: false, lw: 2, hl: false }); c.strokeStyle = PAL.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(1100, 70); c.lineTo(1100, 50); c.moveTo(1100, 70); c.lineTo(1114, 76); c.stroke(); }
-    const ga = DEC('garland'); if (ga) { c.strokeStyle = PAL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 8); for (let x = 0; x <= 680; x += 40) c.quadraticCurveTo(x + 20, 26, x + 40, 8); c.stroke(); for (let x = 20; x < 680; x += 40) { c.fillStyle = [ga.h, '#f2a516', '#fff6e0'][(x / 40 | 0) % 3]; c.beginPath(); c.moveTo(x - 9, 14); c.lineTo(x + 9, 14); c.lineTo(x, 34); c.closePath(); c.fill(); c.stroke(); } }
+    const ga = DEC('garland'); if (ga) { c.strokeStyle = PAL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(700, 28); for (let x = 700; x < 960; x += 40) c.quadraticCurveTo(x + 20, 46, x + 40, 28); c.stroke(); for (let x = 720; x < 960; x += 40) { c.fillStyle = [ga.h, '#f2a516', '#fff6e0'][(x / 40 | 0) % 3]; c.beginPath(); c.moveTo(x - 9, 34); c.lineTo(x + 9, 34); c.lineTo(x, 54); c.closePath(); c.fill(); c.stroke(); } }
     const pl = DEC('plant'); if (pl) for (let i = 0; i < 3; i++) { const px = 1230 + i * 120, py = 196; body(c, rrect(px - 26, py, 52, 44, 8, 2, 40 + i), pl.h, { k: .3, f: .15 }); for (let l = 0; l < 7; l++) { const a = -Math.PI / 2 + (l - 3) * .32; body(c, blob(px + Math.cos(a) * 28, py - 8 + Math.sin(a) * 26, 16, 8, .2, 90 + l + i * 9, 10, a), pl.leaf, { cast: false, lw: 1.5, hl: false }); } }
   };
   function swatch(cat, it) {
@@ -208,8 +208,9 @@ const PROG = (() => {
   }
   window.CHEF_IMG = chefImg;
   HOOK.key.push(e => { if (e.code === 'KeyP' && !G.paused) { book(); return true; } return false; });
-  HOOK.build.push(() => { applyMods(); });
-  HOOK.start.push(() => { applyDecor(); applyMods(); check(); });
+  const sig = () => JSON.stringify([st().eq, st().cafeName, st().cafeSub]); let built = null;
+  HOOK.build.push(() => { built = sig(); applyMods(); });
+  HOOK.start.push(() => { if (sig() !== built) { build(); refreshTickets(); refreshCard(); } applyMods(); check(); });
   HOOK.day.push(() => check());
   return { book, applyDecor, applyMods, check, DEC, CATS, A, totalDecor, level, points, COLL, collCount };
 })();

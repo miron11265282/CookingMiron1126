@@ -68,6 +68,28 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 .file{cursor:pointer;display:inline-block!important;border:3px solid var(--ink);padding:4px 12px;border-radius:10px 4px 10px 4px;background:#fff6e0;font-size:21px!important}.file input{display:none}
 #boot{position:fixed;inset:0;display:grid;place-items:center;background:#2f4a3a;color:#f6e9cf;font-size:40px;font-family:Neucha,sans-serif}
 @media (prefers-reduced-motion:reduce){.hint.pop{animation:none}.btn.big:hover{transform:none}}
+
+.book{width:980px;max-height:820px;display:flex;flex-direction:column}
+.tabs2{flex-wrap:wrap;margin-bottom:10px}
+.pane{overflow:auto;flex:1;min-height:0;padding-right:6px;overscroll-behavior:contain}
+.pane h3{margin:12px 0 6px;font-size:22px}
+.decor{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.dc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border:2.5px solid var(--ink,#21160f);border-radius:12px;background:#f6ecd4;font:inherit;cursor:pointer;touch-action:manipulation}
+.dc img{width:96px;height:64px}
+.dc span{font-size:15px;line-height:1.1;text-align:center}
+.dc small{font-size:14px;color:#6b4128}
+.dc[aria-pressed=true]{background:#2f4a3a;color:#f6e9cf}.dc[aria-pressed=true] small{color:#efdcae}
+.dc:focus-visible,.sw:focus-visible{outline:3px solid #d8402b;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{padding:4px 10px;border:2px dashed #8a6a4a;border-radius:20px;color:#8a6a4a}
+.chips span.got{border-style:solid;border-color:#21160f;background:#e0a83a;color:#21160f}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.achs .ac{padding:6px 10px;border:2px solid #c9b48a;border-radius:10px;color:#8a6a4a;font-size:16px}
+.achs .ac.got{border-color:#21160f;background:#f2c14e;color:#21160f}
+.chef{display:flex;gap:20px;align-items:flex-start}.chef label{display:block;margin-bottom:10px}
+.sw{width:34px;height:34px;border-radius:50%;border:2.5px solid #21160f;padding:0;cursor:pointer}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px #f6e9cf,0 0 0 6px #21160f}
+.book input[type=text],.book input:not([type]){font:inherit;font-size:20px;padding:6px 10px;border:2.5px solid #21160f;border-radius:10px;background:#fffaf0;width:100%;margin-top:4px}
 </style>
 </head>
 <body>
@@ -75,7 +97,7 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 <div id="hud"></div>
 <div id="boot">CookingMiron1126</div>
 <script src="lib/pixi.min.js"></script>
-<script>const GAME_VER = '0.3.0';</script>
+<script>const GAME_VER = '0.4.0';</script>
 <script src="src/data.js"></script>
 <script src="src/art.js"></script>
 <script src="src/audio.js"></script>
@@ -83,6 +105,7 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 <script src="src/ui.js"></script>
 <script src="src/cafe.js"></script>
 <script src="src/radio.js"></script>
+<script src="src/progress.js"></script>
 <script>
 document.fonts.load('400 20px "Neucha"', 'Аа1').then(boot).then(() => RADIO.init()).then(() => { UI.init(); UI.menu(); document.getElementById('boot').remove(); })
   .catch(e => { document.getElementById('boot').textContent = 'Ошибка запуска: ' + e.message; console.error(e); });

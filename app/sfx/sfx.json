@@ -125,5 +125,15 @@
    "url": "https://freesound.org/people/nikerk/sounds/764770",
    "dur": 0.583
   }
+ ],
+ "cafe": [
+  {
+   "file": "cafe-1.mp3",
+   "title": "Barcelona restaurant ambience small bar",
+   "author": "Nimlos",
+   "license": "CC0",
+   "url": "https://freesound.org/people/Nimlos/sounds/524631",
+   "dur": 50.256
+  }
  ]
 }

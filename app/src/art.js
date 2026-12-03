@@ -21,6 +21,7 @@ function rrect(x, y, w, h, rad, j, seed) {
 function path(c, p) { const n = p.length; c.beginPath(); c.moveTo((p[n - 1][0] + p[0][0]) / 2, (p[n - 1][1] + p[0][1]) / 2); for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n]; c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } c.closePath(); }
 function bb(p) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 function mix(h, k) { const n = parseInt(h.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const t = k < 0 ? 0 : 255, a = Math.abs(k); r = Math.round(r + (t - r) * a); g = Math.round(g + (t - g) * a); b = Math.round(b + (t - b) * a); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+function lum(h) { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; }
 function lerpHex(a, b, t) { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); const f = s => Math.round(((A >> s) & 255) + (((B >> s) & 255) - ((A >> s) & 255)) * t); return (f(16) << 16) | (f(8) << 8) | f(0); }
 
 // объект: падающая тень, заливка, объём, сухая кисть, блик, контур
@@ -191,7 +192,8 @@ function drawStatic(c) {
   c.lineWidth = 14; c.strokeStyle = PAL.frame; c.strokeRect(wx, wy, ww, wh); c.lineWidth = 8; c.beginPath(); c.moveTo(wx + ww / 2, wy); c.lineTo(wx + ww / 2, wy + wh); c.moveTo(wx, wy + wh * .45); c.lineTo(wx + ww, wy + wh * .45); c.stroke();
   c.lineWidth = PAL.lw; c.strokeStyle = PAL.ink; c.strokeRect(wx - 7, wy - 7, ww + 14, wh + 14);
   body(c, rrect(wx - 24, wy + wh + 4, ww + 48, 22, 6, 1, 4), PAL.frame, { k: .4, hl: false });
-  for (let i = 0; i < 3; i++) { const px = wx + 50 + i * 120; body(c, rrect(px - 26, wy + wh - 36, 52, 44, 8, 2, 40 + i), '#b8653a', { k: .3, f: .15 }); for (let l = 0; l < 7; l++) { const a = -Math.PI / 2 + (l - 3) * .32; body(c, blob(px + Math.cos(a) * 28, wy + wh - 44 + Math.sin(a) * 26, 16, 8, .2, 90 + l + i * 9, 10, a), PAL.leaf, { cast: false, lw: 1.5, hl: false }); } }
+  if (!(typeof PROG !== 'undefined' && PROG.DEC('plant'))) for (let i = 0; i < 3; i++) { const px = wx + 50 + i * 120; body(c, rrect(px - 26, wy + wh - 36, 52, 44, 8, 2, 40 + i), '#b8653a', { k: .3, f: .15 }); for (let l = 0; l < 7; l++) { const a = -Math.PI / 2 + (l - 3) * .32; body(c, blob(px + Math.cos(a) * 28, wy + wh - 44 + Math.sin(a) * 26, 16, 8, .2, 90 + l + i * 9, 10, a), PAL.leaf, { cast: false, lw: 1.5, hl: false }); } }
+  window.DECOR_DRAW?.(c);
   // окошко раздачи
   c.fillStyle = PAL.hatchIn; c.fillRect(700, 24, 260, 196); c.strokeStyle = PAL.ink; c.lineWidth = PAL.lw; c.strokeRect(700, 24, 260, 196);
   c.fillStyle = '#8b8f96'; c.fillRect(40, 56, 620, 8); c.strokeStyle = PAL.ink; c.lineWidth = 2; c.strokeRect(40, 56, 620, 8);

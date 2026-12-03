@@ -37,6 +37,7 @@ function spr(tex, x, y, layer) { const s = new PIXI.Sprite(tex); s.anchor.set(.5
 function text(s, x, y, size, col, layer, opt = {}) { const t = new PIXI.Text({ text: s, style: { fontFamily: FONT, fontSize: size, fill: col, align: opt.align || 'left', wordWrap: !!opt.wrap, wordWrapWidth: opt.wrap || 0, lineHeight: size * 1.15 } }); t.resolution = Q; t.x = x; t.y = y; if (opt.ax !== undefined) t.anchor.set(opt.ax, opt.ay || 0); (layer || L.ui).addChild(t); return t; }
 
 function build() {
+  if (typeof PROG !== 'undefined') PROG.applyDecor();
   for (const k in L) L[k].removeChildren();
   clearTex(); ticketS = []; knobS = []; toolS = []; cardTs = [];
   bgS = spr(mkTex('bg', W, H, c => { c.translate(-W / 2, -H / 2); drawStatic(c); }), W / 2, H / 2, L.bg);

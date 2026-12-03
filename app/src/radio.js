@@ -17,13 +17,13 @@ const RADIO = (() => {
   function vol() { return (st().mvol ?? .6) * (G.paused && !document.getElementById('radio') ? .5 : 1); }
   function play(t) { ensureAudio(); cur = t; if (!t) { audio.pause(); updNow(); return; } audio.src = t.src; audio.volume = vol(); audio.play().catch(() => { }); updNow(); }
   function next(d = 1) { const p = pool(); if (!p.length) return play(null); idx = (idx + d + p.length) % p.length; if (d === 1 && station !== 'mine' && p.length > 2) idx = (idx + (Math.random() * 2 | 0)) % p.length; play(p[idx]); }
-  function setStation(s) { station = s; st().station = s; save(); idx = -1; next(); }
+  function setStation(s) { station = s; EV('radio'); if (s === 'off') EV('radiooff'); if (s === 'mine' && mine.length) EV('mysong'); st().station = s; save(); idx = -1; next(); }
   function updNow() { if (!nowT) return; nowT.text = cur ? '♪ ' + cur.title + (cur.artist ? ' — ' + cur.artist : '') : (station === 'off' ? T('радио выключено', 'radio off') : ''); }
 
   /* свои песни: файлы с компьютера, хранятся только у тебя (IndexedDB) */
   function db() { return new Promise((ok, no) => { const r = indexedDB.open('cooking-radio', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', { autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
   async function loadMine() { try { const d = await db(); const tx = d.transaction('songs'); const all = await new Promise(ok => { const out = []; tx.objectStore('songs').openCursor().onsuccess = e => { const c = e.target.result; if (c) { out.push({ key: c.key, name: c.value.name, url: URL.createObjectURL(c.value.blob) }); c.continue(); } else ok(out); }; }); mine = all; } catch (e) { mine = []; } }
-  async function addMine(files) { const d = await db(); for (const f of files) await new Promise(ok => { const tx = d.transaction('songs', 'readwrite'); tx.objectStore('songs').add({ name: f.name.replace(/\.[^.]+$/, ''), blob: f }); tx.oncomplete = ok; }); await loadMine(); }
+  async function addMine(files) { const d = await db(); for (const f of files) await new Promise(ok => { const tx = d.transaction('songs', 'readwrite'); tx.objectStore('songs').add({ name: f.name.replace(/\.[^.]+$/, ''), blob: f }); tx.oncomplete = ok; }); await loadMine(); EV('mysong'); }
   async function delMine(key) { const d = await db(); await new Promise(ok => { const tx = d.transaction('songs', 'readwrite'); tx.objectStore('songs').delete(key); tx.oncomplete = ok; }); await loadMine(); }
 
   /* окно радио */
@@ -66,7 +66,7 @@ const RADIO = (() => {
   HOOK.down.push(p => { if (Math.abs(p.x - 772) < 46 && Math.abs(p.y - 200) < 30) { panel(); return true; } return false; });
   HOOK.build.push(() => {
     radioS = new PIXI.Sprite(mkTex('radio', 110, 80, c => {
-      body(c, rrect(-46, -28, 92, 56, 10, 2, 950), '#b8322b', { seed: 950, f: .1, k: .4 });
+      body(c, rrect(-46, -28, 92, 56, 10, 2, 950), (typeof PROG !== 'undefined' && PROG.DEC('radio')?.h) || '#b8322b', { seed: 950, f: .1, k: .4 });
       c.fillStyle = '#efdcae'; c.beginPath(); c.roundRect(-36, -18, 40, 36, 6); c.fill(); c.strokeStyle = PAL.ink; c.lineWidth = 2.5; c.stroke();
       c.strokeStyle = 'rgba(33,22,15,.5)'; c.lineWidth = 2; for (let y = -10; y <= 10; y += 5) { c.beginPath(); c.moveTo(-32, y); c.lineTo(0, y); c.stroke(); }
       for (const [x, y] of [[22, -6], [22, 12]]) body(c, blob(x, y, 8, 8, .05, 951, 12), PAL.ink, { cast: false, lw: 0, hl: false });
