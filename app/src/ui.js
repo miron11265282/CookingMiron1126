@@ -73,7 +73,7 @@ window.UI = (() => {
     h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
   }
   let vT; function verdict(o, j, pay) {
-    let v = $('#verdict'); v?.remove(); v = el('div', 'note verdict'); v.id = 'verdict'; hud.appendChild(v);
+    let v = $('#verdict'); v?.remove(); v = el('div', 'note verdict'); v.id = 'verdict'; v.setAttribute('aria-live', 'polite'); hud.appendChild(v);
     v.innerHTML = `<div class="stars" aria-label="${j.stars}/3">${'★'.repeat(j.stars)}<i>${'★'.repeat(3 - j.stars)}</i></div><b>${T(o.r.ru, o.r.en)}</b>${j.notes.length ? '<p>' + j.notes.slice(0, 3).join('; ') + '</p>' : `<p>${T('Идеально', 'Perfect')}</p>`}<em>+${pay} ₽</em>`;
     clearTimeout(vT); vT = setTimeout(() => v.classList.add('gone'), 3800);
   }
@@ -86,7 +86,7 @@ window.UI = (() => {
       <div class="row"></div></div>`;
     o.querySelector('.row').appendChild(btn(T('Открыть кафе утром', 'Open the cafe in the morning'), () => { close('dayend'); nextDay(); }, 'big'));
   }
-  function toast(s) { const t = el('div', 'toast', s); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
+  function toast(s) { const t = el('div', 'toast', s); t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
   function init() { hud = $('#hud'); place(); addEventListener('resize', () => setTimeout(place, 0)); setInterval(place, 500); }
   return { init, menu, settings, pause, togglePause, hint, verdict, dayEnd, toast, place };
 })();
