@@ -6,6 +6,7 @@ const G = window.G = {
   floats: [], parts: [], steam: [], guest: null, react: null, busy: false
 };
 const SAVE_KEY = 'cookingmiron1126';
+const HOOK = { build: [], frame: [], serve: [], pay: [], day: [], down: [], move: [], up: [], key: [], take: [], refund: [], order: [], start: [], plate: [] };
 const DEF = () => ({ day: 1, money: 0, served: 0, dayServed: 0, stars3: 0, tut: 0, gp: 0, table: 1, lang: 'ru', vol: .8, q: 2, best: {} });
 
 let app, root, L = {}, bgS, guestS, bubbleS, ticketS = [], bellS, knobS = [], toolS = [], cursorS, moneyT, dayT, cardTs = [], fx, fxSteam, potBroth, slashG;
@@ -50,18 +51,19 @@ function build() {
   // гость и облачко
   guestS = spr(PIXI.Texture.EMPTY, 830, 140, L.ui); guestS.mask = new PIXI.Graphics().rect(Z.hatch.x, Z.hatch.y, Z.hatch.w, Z.hatch.h).fill(0xffffff); L.ui.addChild(guestS.mask);
   bubbleS = spr(PIXI.Texture.EMPTY, 1072, 92, L.ui);
-  moneyT = text('', 40, 6, 34, '#f6e9cf', L.ui); moneyT.style.stroke = { color: PAL.ink, width: 6, join: 'round' }; dayT = text('', 200, 14, 22, '#e9d8bb', L.ui); dayT.style.stroke = { color: PAL.ink, width: 5, join: 'round' };
+  moneyT = text('', 40, 6, 34, '#f6e9cf', L.ui); moneyT.style.stroke = { color: PAL.ink, width: 6, join: 'round' }; dayT = text('', 200, 14, 20, '#e9d8bb', L.ui); dayT.style.stroke = { color: PAL.ink, width: 5, join: 'round' };
   fx = new PIXI.Graphics(); L.fx.addChild(fx);
   fxSteam = new PIXI.Graphics(); fxSteam.filters = [new PIXI.BlurFilter({ strength: 3, quality: 2 })]; L.fx.addChild(fxSteam);
   slashG = new PIXI.Graphics(); L.fx.addChild(slashG);
   potBroth = new PIXI.Graphics(); L.pot.addChild(potBroth);
   // свет: солнечный луч, виньетка, зерно бумаги
-  const beam = spr(beamTex(), W / 2, H / 2, L.light); beam.alpha = .07; beam.blendMode = 'add';
+  const beam = G.beam = spr(beamTex(), W / 2, H / 2, L.light); beam.alpha = .07; beam.blendMode = 'add';
   spr(vignetteTex(), W / 2, H / 2, L.light).alpha = .9;
   const gr = new PIXI.TilingSprite({ texture: noiseTex(), width: W, height: H }); gr.alpha = .045; L.light.addChild(gr);
   L.light.eventMode = 'none';
   cursorS = spr(PIXI.Texture.EMPTY, 0, 0, L.cursor);
   setTool(G.tool); refreshTickets(); refreshCard();
+  HOOK.build.forEach(f => f());
 }
 
 /* ---------- сохранение ---------- */
@@ -79,13 +81,13 @@ function startGame(fresh) {
   resetKitchen();
   while (G.orders.length < 3) G.orders.push(newOrder());
   G.guest = { y: 260, mood: 1, blinkT: 0, line: G.orders[0].g.hi, phase: 'in' };
-  refreshTickets(); refreshCard(); G.paused = false;
+  refreshTickets(); refreshCard(); G.paused = false; HOOK.start.forEach(f => f());
   if (G.st.tut < TUT.length) TUTOR.start();
 }
 function newOrder() {
   const st = G.st, tutorial = st.tut < TUT.length && G.orders.length === 0 && st.served === 0;
   const g = tutorial ? GUESTS[0] : GUESTS[1 + (st.gp++ % (GUESTS.length - 1))];
-  const pool = RECIPES.filter(r => r.day <= st.day);
+  let pool = RECIPES.filter(r => r.day <= st.day); const all = pool; HOOK.order.forEach(f => pool = f(pool)); if (!pool.length) pool = all;
   const newest = pool[pool.length - 1];
   const r = tutorial ? RBY.eggs : (Math.random() < .35 ? newest : pool[Math.random() * pool.length | 0]);
   return { uid: G.uid++, g, r, table: 1 + (st.table++ % 9), wish: tutorial ? null : WISH[Math.random() * WISH.length | 0] };
@@ -95,6 +97,7 @@ function newOrder() {
 function setTool(i) { G.tool = i; app.canvas.style.cursor = i === 5 ? 'grab' : 'none'; cursorS.texture = i === 5 ? PIXI.Texture.EMPTY : toolTex(i, true); const x = Z.tray.x + i * Z.tray.dx; toolS.mark.clear().moveTo(x - 34, Z.tray.y + 52).lineTo(x + 34, Z.tray.y + 52).stroke({ width: 4, color: PAL.accent, cap: 'round' }); }
 function key(e) {
   if (e.key === 'Escape') { UI.togglePause(); return; }
+  if (HOOK.key.some(f => f(e))) return;
   if (G.paused) return;
   const n = '12345'.indexOf(e.key); if (n >= 0) setTool(n);
   if (e.key === 'q' || e.key === 'й' || e.key === '6') setTool(5);
@@ -104,14 +107,15 @@ function boardItemAt(p) { for (let i = G.board.length - 1; i >= 0; i--) { const 
 function target(p) { for (const n of ['pan', 'pot', 'bowl', 'plate', 'bin']) if (isIn(p, Z[n])) return n; if (isIn(p, Z.board)) return 'board'; return null; }
 function down(p) {
   if (G.paused || G.busy) return; G.ptr.down = true; G.ptr.x = p.x; G.ptr.y = p.y;
+  if (HOOK.down.some(f => f(p))) return;
   for (let i = 0; i < 6; i++) if (Math.hypot(p.x - (Z.tray.x + i * Z.tray.dx), p.y - Z.tray.y) < 44) { setTool(i); SND.click(); return; }
   if (isIn(p, Z.knobPan) || isIn(p, Z.knobPot)) { const c = isIn(p, Z.knobPan) ? G.pan : G.pot; c.heat = (c.heat + 1) % 4; SND.click(); TUTOR.check(); return; }
   if (isIn(p, Z.bell)) { serve(); return; }
-  for (let i = 0; i < ticketS.length; i++) { const s = ticketS[i]; if (s.visible && Math.abs(p.x - s.x) < 104 && Math.abs(p.y - s.y) < 82) { G.focus = i; refreshCard(); SND.click(); return; } }
+  for (let i = 0; i < ticketS.length; i++) { const s = ticketS[i]; if (s.visible && Math.abs(p.x - s.x) < 90 && Math.abs(p.y - s.y) < 72) { G.focus = i; refreshCard(); SND.click(); return; } }
   const tg = target(p);
   switch (G.tool) {
     case 5: { // рука
-      const k = crateAt(p); if (k) { G.drag = { type: 'new', k, s: dragSprite(itemTex({ k, cut: 0, id: 0 }), p) }; app.canvas.style.cursor = 'grabbing'; return; }
+      const k = crateAt(p); if (k) { if (HOOK.take.some(f => !f(k, p))) return; G.drag = { type: 'new', k, s: dragSprite(itemTex({ k, cut: 0, id: 0 }), p) }; app.canvas.style.cursor = 'grabbing'; return; }
       const it = isIn(p, Z.board) && boardItemAt(p); if (it) { G.drag = { type: 'item', it, s: dragSprite(itemTex(it), p) }; it.hidden = true; app.canvas.style.cursor = 'grabbing'; return; }
       if (tg && ['pan', 'pot', 'bowl'].includes(tg) && G[tg].items.length) { G.drag = { type: 'cont', from: tg, s: dragSprite(contTex(tg), p) }; app.canvas.style.cursor = 'grabbing'; return; }
       if (tg === 'plate' && G.plate.parts.length) { G.drag = { type: 'plate', s: dragSprite(mkTex('plateghost', 200, 200, c => body(c, blob(0, 0, 90, 84, .02, 71, 30), PAL.plate, { cast: false })), p) }; return; }
@@ -126,6 +130,7 @@ function down(p) {
 }
 function dragSprite(tex, p) { const s = spr(tex, p.x, p.y, L.drag); s.scale.set(.9); s.alpha = .95; return s; }
 function move(p) {
+  HOOK.move.forEach(f => f(p));
   G.ptr.x = p.x; G.ptr.y = p.y; cursorS.x = p.x + 10; cursorS.y = p.y - 10;
   if (G.drag) { G.drag.s.x = p.x; G.drag.s.y = p.y; }
   if (G.stroke) G.stroke.pts.push(p);
@@ -136,8 +141,8 @@ function move(p) {
   }
 }
 function up(p) {
-  G.ptr.down = false;
-  if (G.drag) { drop(G.drag, p); G.drag.s.destroy(); G.drag = null; app.canvas.style.cursor = G.tool === 5 ? 'grab' : 'none'; }
+  G.ptr.down = false; HOOK.up.forEach(f => f(p));
+  if (G.drag) { drop(G.drag, p); if (G.drag.type === 'new' && !G.drag.ok) HOOK.refund.forEach(f => f(G.drag.k)); G.drag.s.destroy(); G.drag = null; app.canvas.style.cursor = G.tool === 5 ? 'grab' : 'none'; }
   if (G.stroke) { cutStroke(G.stroke.pts); G.stroke = null; }
   if (G.stir) { if (G.stir.moved < .6) taste(G.stir.c, p); G.stir = null; TUTOR.check(); }
 }
@@ -149,9 +154,10 @@ function drop(d, p) {
   const tg = target(p), hint = (ru, en) => float(p.x, p.y - 40, T(ru, en), '#fff6e0');
   if (d.type === 'new') {
     const I = INGR[d.k];
-    if (tg === 'board') { if (I.liquid) return hint('Это сразу в посуду', 'This goes straight into a pot or pan'); if (d.k === 'egg') return hint('Яйца разбивают прямо в посуду', 'Crack eggs right into the pan or bowl'); const it = mkItem(d.k); it.x = clamp(p.x, Z.board.x + 60, Z.board.x + Z.board.w - 60); it.y = clamp(p.y, Z.board.y + 55, Z.board.y + Z.board.h - 55); it.jump = .3; G.board.push(it); SND.plop(); }
-    else if (['pan', 'pot', 'bowl'].includes(tg)) { if (d.k === 'smetana' && tg === 'pan') return hint('Сметану кладут на тарелку', 'Sour cream goes on the plate'); addTo(tg, mkItem(d.k)); d.k === 'egg' ? SND.crack() : I.liquid ? SND.pour() : SND.plop(); }
-    else if (tg === 'plate') { if (!I.top) return hint('Сначала приготовь, потом на тарелку', 'Cook first, then plate it'); G.plate.parts.push({ src: 'top', items: [mkItem(d.k)], stir: 0 }); SND.plop(); }
+    if (tg === 'board') { if (I.liquid) return hint('Это сразу в посуду', 'This goes straight into a pot or pan'); if (d.k === 'egg') return hint('Яйца разбивают прямо в посуду', 'Crack eggs right into the pan or bowl'); const it = mkItem(d.k); it.x = clamp(p.x, Z.board.x + 60, Z.board.x + Z.board.w - 60); it.y = clamp(p.y, Z.board.y + 55, Z.board.y + Z.board.h - 55); it.jump = .3; G.board.push(it); SND.plop(); d.ok = true; }
+    else if (['pan', 'pot', 'bowl'].includes(tg)) { if (d.k === 'smetana' && tg === 'pan') return hint('Сметану кладут на тарелку', 'Sour cream goes on the plate'); addTo(tg, mkItem(d.k)); d.ok = true; d.k === 'egg' ? SND.crack() : I.liquid ? SND.pour() : SND.plop(); }
+    else if (tg === 'plate' && HOOK.plate.some(f => f())) hint('Сначала помой тарелку', 'Wash the plate first');
+    else if (tg === 'plate') { if (!I.top) return hint('Сначала приготовь, потом на тарелку', 'Cook first, then plate it'); G.plate.parts.push({ src: 'top', items: [mkItem(d.k)], stir: 0 }); SND.plop(); d.ok = true; }
   } else if (d.type === 'item') {
     const it = d.it; it.hidden = false;
     if (tg === 'board') { it.x = clamp(p.x, Z.board.x + 60, Z.board.x + Z.board.w - 60); it.y = clamp(p.y, Z.board.y + 55, Z.board.y + Z.board.h - 55); }
@@ -160,6 +166,7 @@ function drop(d, p) {
     else if (tg === 'plate') hint('Сначала приготовь', 'Cook it first');
   } else if (d.type === 'cont') {
     const c = G[d.from];
+    if (tg === 'plate' && HOOK.plate.some(f => f())) return hint('Сначала помой тарелку', 'Wash the plate first');
     if (tg === 'plate') { G.plate.parts.push({ src: d.from, items: c.items.map(x => ({ ...x })), stir: c.stir }); G.plate.salt += c.salt; c.items = []; c.salt = 0; c.stir = 0; SND.plop(); }
     else if (tg === 'bin') { c.items = []; c.salt = 0; c.stir = 0; SND.trash(); }
     else if (d.from === 'bowl' && (tg === 'pan' || tg === 'pot')) { pourBowl(tg); }
@@ -231,7 +238,8 @@ function serve() {
   if (!G.plate.parts.length) { float(Z.bell.x, Z.bell.y - 50, T('Тарелка пустая', 'The plate is empty'), '#fff6e0'); return; }
   SND.bell(); bellS.texture = bellTex(1); setTimeout(() => bellS.texture = bellTex(0), 180);
   const j = judge(o.r, G.plate);
-  const pay = Math.round(o.r.price * [.3, .6, .85, 1][j.stars] + (j.stars === 3 ? 10 + Math.random() * 30 : 0));
+  let pay = Math.round(o.r.price * [.3, .6, .85, 1][j.stars] + (j.stars === 3 ? 10 + Math.random() * 30 : 0));
+  pay = Math.round(HOOK.pay.reduce((v, f) => f(v, o, j), pay));
   G.st.money += pay; G.st.served++; G.st.dayServed++; if (j.stars === 3) G.st.stars3++;
   G.st.best[o.r.id] = Math.max(G.st.best[o.r.id] || 0, j.stars);
   const ln = REACT[j.stars][Math.random() * REACT[j.stars].length | 0];
@@ -239,7 +247,7 @@ function serve() {
   G.react = { j, pay, t: 0 }; G.busy = true; G.plate = { parts: [], salt: 0 };
   coinsFx(pay); float(110, 70, '+' + pay + ' ₽', '#ffe08a', 34);
   UI.verdict(o, j, pay);
-  save(); TUTOR.check('served');
+  HOOK.serve.forEach(f => f(o, j, pay)); save(); TUTOR.check('served');
   setTimeout(nextGuest, 2600);
 }
 function nextGuest() {
@@ -253,7 +261,7 @@ function nextGuest() {
   }, 700);
 }
 function nextDay() {
-  G.st.day++; G.st.dayServed = 0; save();
+  G.st.day++; G.st.dayServed = 0; HOOK.day.forEach(f => f()); save();
   const nr = RECIPES.find(r => r.day === G.st.day);
   resetKitchen(); while (G.orders.length < 3) G.orders.push(newOrder());
   G.guest = { y: 260, mood: 1, blinkT: 0, line: G.orders[0].g.hi, phase: 'in' };
@@ -264,7 +272,7 @@ function nextDay() {
 /* ---------- отрисовка интерфейса на столе ---------- */
 function refreshTickets() {
   ticketS.forEach(s => s.destroy()); ticketS = [];
-  G.orders.slice(0, 3).forEach((o, i) => { const s = spr(ticketTex(o, i), 150 + i * 216, 150, L.ui); s.r0 = (i - 1) * .03; ticketS.push(s); });
+  G.orders.slice(0, 3).forEach((o, i) => { const s = spr(ticketTex(o, i), 128 + i * 190, 150, L.ui); s.scale.set(.86); s.r0 = (i - 1) * .03; ticketS.push(s); });
 }
 function refreshCard() {
   cardTs.forEach(t => t.destroy()); cardTs = [];
@@ -325,8 +333,9 @@ function frame(dt) {
     guestS.texture = guestTex(G.orders[0].g, g.mood, blink); guestS.y = 150 + g.y + Math.sin(t * 1.6) * 3;
     bubbleS.texture = g.line && g.phase !== 'out' ? bubbleTex(T(g.line[0], g.line[1])) : PIXI.Texture.EMPTY;
   } else { guestS.texture = PIXI.Texture.EMPTY; bubbleS.texture = PIXI.Texture.EMPTY; }
-  moneyT.text = G.st.money.toLocaleString('ru-RU') + ' ₽'; dayT.x = moneyT.x + moneyT.width + 18; dayT.text = T('День ', 'Day ') + G.st.day + ', ' + T('гость ', 'guest ') + Math.min(5, G.st.dayServed + 1) + '/5';
+  moneyT.text = G.st.money.toLocaleString('ru-RU') + ' ₽'; dayT.x = moneyT.x + moneyT.width + 18; dayT.text = T('День ', 'Day ') + G.st.day + ', ' + T('гость ', 'guest ') + Math.min(5, G.st.dayServed + 1) + '/5' + (typeof CAFE !== 'undefined' ? '     ' + CAFE.hud() : '');
   drawFx(dt, t);
+  HOOK.frame.forEach(f => f(dt, t));
 }
 function simulate(dt) {
   const ph = [0, .02, .045, .07][G.pan.heat];

@@ -64,7 +64,7 @@ window.UI = (() => {
     card.appendChild(btn(T('Настройки', 'Settings'), settings));
     card.appendChild(btn(T('В главное меню', 'Main menu'), () => { close('pause'); save(); menu(); }));
   }
-  function togglePause() { if ($('#settings')) return close('settings'); if ($('#menu') || $('#dayend')) return; if ($('#pause')) { close('pause'); G.paused = false; } else pause(); }
+  function togglePause() { if ($('#settings')) return close('settings'); for (const id of ['market', 'menuedit']) if ($('#' + id)) { close(id); G.paused = false; return; } if (typeof CAFE !== 'undefined' && CAFE.hallOn) return CAFE.toggleHall(false); if ($('#menu') || $('#dayend')) return; if ($('#pause')) { close('pause'); G.paused = false; } else pause(); }
   function hint(on) {
     let h = $('#hint'); if (!on) { h?.remove(); return; }
     if (!h) { h = el('div', 'note hint'); h.id = 'hint'; hud.appendChild(h); }
@@ -88,5 +88,5 @@ window.UI = (() => {
   }
   function toast(s) { const t = el('div', 'toast', s); t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
   function init() { hud = $('#hud'); place(); addEventListener('resize', () => setTimeout(place, 0)); setInterval(place, 500); }
-  return { init, menu, settings, pause, togglePause, hint, verdict, dayEnd, toast, place };
+  return { overlayEl: overlay, button: btn, init, menu, settings, pause, togglePause, hint, verdict, dayEnd, toast, place };
 })();

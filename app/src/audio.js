@@ -25,6 +25,7 @@ const SND = (() => {
     flip() { burst(.1, 1200, 1, .25); tone(180, .1, .1, 'triangle', 260); },
     bell() { tone(1318, 1.6, .25); tone(2637, 1.0, .08); tone(1975, 1.2, .06); },
     coin() { tone(1568, .12, .15, 'square'); setTimeout(() => tone(2093, .2, .12, 'square'), 80); },
+    purr() { for (let i = 0; i < 6; i++) setTimeout(() => burst(.18, 120, 1, .35, 'lowpass'), i * 220); },
     click() { tone(800, .03, .08, 'square'); },
     pour() { burst(.5, 900, .7, .25, 'lowpass'); },
     trash() { burst(.25, 400, .8, .4, 'lowpass'); },
