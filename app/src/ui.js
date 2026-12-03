@@ -36,6 +36,7 @@ window.UI = (() => {
     const card = el('div', 'card menu-card'); o.appendChild(card);
     if (hasSave()) card.appendChild(btn(T('Продолжить', 'Continue') + `<small>${T('день', 'day')} ${G.st.day}, ${G.st.money} ₽</small>`, () => { close('menu'); startGame(false); }, 'big'));
     card.appendChild(btn(hasSave() ? T('Начать заново', 'Start over') : T('Открыть кафе', 'Open the cafe'), () => { if (hasSave() && !confirmBox()) return; close('menu'); startGame(true); }, hasSave() ? '' : 'big'));
+    (HOOK.menu || []).forEach(f => f(card));
     card.appendChild(btn(T('Настройки', 'Settings'), settings));
     card.appendChild(btn(T('Выйти', 'Quit'), () => window.close()));
     o.appendChild(el('div', 'ver', 'v' + GAME_VER));

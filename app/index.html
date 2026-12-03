@@ -103,6 +103,8 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 #goal[hidden]{display:none}
 ol.board{margin:0;padding:0;list-style:none;counter-reset:b}ol.board li{counter-increment:b;display:flex;gap:12px;align-items:baseline;padding:6px 8px;border-bottom:2px dashed #c9b48a;font-variant-numeric:tabular-nums}ol.board li::before{content:counter(b);min-width:28px;color:#8a6a4a}ol.board li.me{background:#f2c14e;border-radius:8px}ol.board li small{margin-left:auto}ol.board li span{color:#6b4128}
 .row.left{justify-content:flex-start;gap:10px}.online select,.online input:not([type]){font:inherit;font-size:19px;padding:5px 10px;border:2.5px solid var(--ink);border-radius:10px;background:#fffaf0;margin-top:4px}.online input:not([type]){width:100%}.decor.cafes img{width:160px;height:96px}
+#padcur{position:fixed;left:0;top:0;width:28px;height:28px;border:3px solid #fff6e0;border-radius:50%;box-shadow:0 0 0 3px #21160f;pointer-events:none;z-index:50}#padcur[hidden]{display:none}
+.card p.big{font-size:34px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -110,7 +112,7 @@ ol.board{margin:0;padding:0;list-style:none;counter-reset:b}ol.board li{counter-
 <div id="hud"></div>
 <div id="boot">CookingMiron1126</div>
 <script src="lib/pixi.min.js"></script>
-<script>const GAME_VER = '0.8.0';</script>
+<script>const GAME_VER = '0.9.0';</script>
 <script src="src/data.js"></script>
 <script src="src/art.js"></script>
 <script src="src/audio.js"></script>
@@ -123,6 +125,7 @@ ol.board{margin:0;padding:0;list-style:none;counter-reset:b}ol.board li{counter-
 <script src="src/story.js"></script>
 <script src="src/city.js"></script>
 <script src="src/online.js"></script>
+<script src="src/modes.js"></script>
 <script>
 document.fonts.load('400 20px "Neucha"', 'Аа1').then(boot).then(() => RADIO.init()).then(() => { UI.init(); UI.menu(); document.getElementById('boot').remove(); })
   .catch(e => { document.getElementById('boot').textContent = 'Ошибка запуска: ' + e.message; console.error(e); });

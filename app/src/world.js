@@ -322,5 +322,5 @@ const WORLD = (() => {
   PROG.A.push({ id: 'dessert', ru: 'Сладкоежка', en: 'Sweet tooth', test: s => CU.ds.r.some(r => (s.best || {})[r.id] >= 1) });
   PROG.A.push({ id: 'barista', ru: 'Бариста', en: 'Barista', test: s => CU.cf.r.filter(r => (s.best || {})[r.id] >= 3).length >= 3 });
 
-  return { CU, panel, photo, applyUnlocks, openKeys, refreshPantry, count: () => RECIPES.length };
+  return { parse, CU, panel, photo, applyUnlocks, openKeys, refreshPantry, count: () => RECIPES.length };
 })();

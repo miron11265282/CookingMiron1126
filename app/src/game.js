@@ -70,8 +70,8 @@ function build() {
 }
 
 /* ---------- сохранение ---------- */
-function load() { try { G.st = Object.assign(DEF(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { G.st = DEF(); } }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.st)); } catch (e) { } }
+function load() { try { G.st = Object.assign(DEF(), JSON.parse(localStorage.getItem(G.saveKey || SAVE_KEY)) || {}); } catch (e) { G.st = DEF(); } }
+function save() { if (G.noSave) return; try { localStorage.setItem(G.saveKey || SAVE_KEY, JSON.stringify(G.st)); } catch (e) { } }
 function hasSave() { try { return !!JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')?.served || !!JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')?.tut; } catch (e) { return false; } }
 
 function resetKitchen() {
@@ -259,7 +259,7 @@ function nextGuest() {
   G.guest.phase = 'out';
   setTimeout(() => {
     G.orders.shift(); G.focus = 0; G.busy = false;
-    if (G.st.dayServed >= 5 && G.st.tut >= TUT.length) { G.paused = true; UI.dayEnd(); return; }
+    if (G.st.dayServed >= (G.dayLen || 5) && G.st.tut >= TUT.length) { G.paused = true; (G.onDayEnd || UI.dayEnd)(); return; }
     while (G.orders.length < 3) G.orders.push(newOrder());
     G.guest = { y: 260, mood: 1, blinkT: 0, line: G.orders[0].g.hi, phase: 'in' };
     refreshTickets(); refreshCard();
@@ -339,7 +339,7 @@ function frame(dt) {
     guestS.texture = guestTex(G.orders[0].g, g.mood, blink); guestS.y = 150 + g.y + Math.sin(t * 1.6) * 3;
     bubbleS.texture = g.line && g.phase !== 'out' ? bubbleTex(T(g.line[0], g.line[1])) : PIXI.Texture.EMPTY;
   } else { guestS.texture = PIXI.Texture.EMPTY; bubbleS.texture = PIXI.Texture.EMPTY; }
-  moneyT.text = G.st.money.toLocaleString('ru-RU') + ' ₽'; dayT.x = moneyT.x + moneyT.width + 18; dayT.text = T('День ', 'Day ') + G.st.day + ', ' + T('гость ', 'guest ') + Math.min(5, G.st.dayServed + 1) + '/5' + (typeof CAFE !== 'undefined' ? '     ' + CAFE.hud() : '');
+  moneyT.text = G.st.money.toLocaleString('ru-RU') + ' ₽'; dayT.x = moneyT.x + moneyT.width + 18; dayT.text = T('День ', 'Day ') + G.st.day + ', ' + T('гость ', 'guest ') + (G.dayLen === Infinity ? (G.st.dayServed + 1) : Math.min(G.dayLen || 5, G.st.dayServed + 1) + '/' + (G.dayLen || 5)) + (G.modeLabel ? '  ·  ' + G.modeLabel : '') + (typeof CAFE !== 'undefined' ? '     ' + CAFE.hud() : '');
   drawFx(dt, t);
   HOOK.frame.forEach(f => f(dt, t));
 }

@@ -49,7 +49,7 @@ const ONLINE = (() => {
     if (!need.length) return null;
     const p = { src: sp.src, need }; if (sp.cook) p.cook = sp.src === 'pot' ? [.8, 2.2] : [.8, 1.4]; if (sp.flip && sp.src === 'pan') p.flip = true; if (sp.stir) p.stir = true;
     const parts = [p]; if (sp.top && INGR[sp.top]?.top) parts.push({ src: 'top', need: [[sp.top, 0, 1]] });
-    const nm = String(x.name).slice(0, 40); return { id: 'ex' + x.id, ru: nm, en: nm, price: 110 + need.length * 25 + (sp.cook ? 30 : 0), salt: Math.max(0, Math.min(3, sp.salt | 0)), day: 0, cu: 'ex', author: String(x.author_name || '').slice(0, 24), parts };
+    const nm = String(x.name).replace(/[<>&"]/g, '').slice(0, 40); return { id: 'ex' + x.id, ru: nm, en: nm, price: 110 + need.length * 25 + (sp.cook ? 30 : 0), salt: Math.max(0, Math.min(3, sp.salt | 0)), day: 0, cu: 'ex', author: String(x.author_name || '').slice(0, 24), parts };
   }
   function loadCustom() { for (const x of st().custom || []) { const r = toRecipe(x); if (r && !RBY[r.id]) { RECIPES.push(r); RBY[r.id] = r; if (!st().menu?.[r.id] && st().menu) st().menu[r.id] = { on: true, price: r.price }; } } }
   HOOK.start.push(loadCustom);

@@ -23,8 +23,8 @@ const CAFE = (() => {
   const phase = () => { const n = st().dayServed; return n < 2 ? 0 : n < 4 ? 1 : 2; }; // утро, день, вечер
 
   /* ---------- холодильник ---------- */
-  HOOK.take.push((k, p) => { if (st().tut < TUT.length) return true; if (!takeOne(k)) { float(p.x, p.y - 40, T('Кончилось. Купи на рынке (R)', 'Out of stock. Buy at the market (R)'), '#fff6e0'); return false; } refreshBadges(); return true; });
-  HOOK.refund.push(k => { if (st().tut < TUT.length) return; addStock(k, 1); refreshBadges(); });
+  HOOK.take.push((k, p) => { if (st().tut < TUT.length || G.free) return true; if (!takeOne(k)) { float(p.x, p.y - 40, T('Кончилось. Купи на рынке (R)', 'Out of stock. Buy at the market (R)'), '#fff6e0'); return false; } refreshBadges(); return true; });
+  HOOK.refund.push(k => { if (st().tut < TUT.length || G.free) return; addStock(k, 1); refreshBadges(); });
   function refreshBadges() {
     badges.forEach(b => b.destroy()); badges = [];
     if (!st().stock) return;
