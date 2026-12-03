@@ -50,12 +50,12 @@ input[type=range]{width:240px;accent-color:var(--tomato)}
 .verdict p{margin:4px 0;font-size:17px;color:#5a4a38}
 .verdict em{font-style:normal;color:var(--wall);font-size:24px}
 .toast{position:absolute;left:50%;top:248px;transform:translateX(-50%);background:var(--wall);color:#f6e9cf;border:3px solid var(--ink);border-radius:10px 4px 12px 4px;padding:10px 20px;font-size:22px;box-shadow:6px 8px 0 rgba(25,12,4,.38);pointer-events:none;white-space:nowrap}
-.tabs{position:absolute;left:606px;top:72px;display:flex;flex-direction:column;gap:8px;width:86px}
-.btn.tab{font-size:17px;padding:5px 4px;background:var(--paper);border-color:var(--ink);box-shadow:4px 5px 0 rgba(25,12,4,.38);justify-content:center;white-space:nowrap}
+.tabs{position:absolute;left:606px;top:70px;display:flex;flex-direction:column;gap:5px;width:86px}
+.btn.tab{font-size:16px;padding:3px 4px;background:var(--paper);border-color:var(--ink);box-shadow:4px 5px 0 rgba(25,12,4,.38);justify-content:center;white-space:nowrap}
 .btn.tab:nth-child(2){transform:rotate(1.5deg)}.btn.tab:nth-child(3){transform:rotate(-1deg)}
 .wide{min-width:760px;max-width:900px}
 .sub{font-size:20px!important;color:#5a4a38}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 22px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 22px;margin-top:10px;max-height:560px;overflow:auto;overscroll-behavior:contain}
 .list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .mk{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:21px;border-bottom:2px dashed rgba(33,22,15,.2);padding:4px 0}
 .mk .n{margin-left:auto;font-variant-numeric:tabular-nums;color:#6a5a48}
@@ -90,6 +90,8 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 .sw{width:34px;height:34px;border-radius:50%;border:2.5px solid #21160f;padding:0;cursor:pointer}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px #f6e9cf,0 0 0 6px #21160f}
 .book input[type=text],.book input:not([type]){font:inherit;font-size:20px;padding:6px 10px;border:2.5px solid #21160f;border-radius:10px;background:#fffaf0;width:100%;margin-top:4px}
+.flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:fl .5s ease-out forwards}@keyframes fl{to{opacity:0}}
+.decor.world{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.decor.world img{width:150px;height:112px}
 </style>
 </head>
 <body>
@@ -97,7 +99,7 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 <div id="hud"></div>
 <div id="boot">CookingMiron1126</div>
 <script src="lib/pixi.min.js"></script>
-<script>const GAME_VER = '0.4.0';</script>
+<script>const GAME_VER = '0.5.0';</script>
 <script src="src/data.js"></script>
 <script src="src/art.js"></script>
 <script src="src/audio.js"></script>
@@ -106,6 +108,7 @@ details{margin-top:12px;font-size:19px}summary{cursor:pointer}.credits{max-heigh
 <script src="src/cafe.js"></script>
 <script src="src/radio.js"></script>
 <script src="src/progress.js"></script>
+<script src="src/world.js"></script>
 <script>
 document.fonts.load('400 20px "Neucha"', 'Аа1').then(boot).then(() => RADIO.init()).then(() => { UI.init(); UI.menu(); document.getElementById('boot').remove(); })
   .catch(e => { document.getElementById('boot').textContent = 'Ошибка запуска: ' + e.message; console.error(e); });

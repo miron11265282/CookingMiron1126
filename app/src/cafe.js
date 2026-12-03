@@ -33,7 +33,7 @@ const CAFE = (() => {
   }
   function spoil() {
     const lost = [];
-    for (const k of PANTRY) { const b = st().stock[k] || []; const keep = b.filter(x => st().day - x.d < 3); const n = b.reduce((a, x) => a + x.n, 0) - keep.reduce((a, x) => a + x.n, 0); if (n > 0) lost.push(NAME(k).toLowerCase() + ' ' + n); st().stock[k] = keep; }
+    for (const k of Object.keys(st().stock)) { const b = st().stock[k] || []; const keep = b.filter(x => st().day - x.d < 3); const n = b.reduce((a, x) => a + x.n, 0) - keep.reduce((a, x) => a + x.n, 0); if (n > 0) lost.push(NAME(k).toLowerCase() + ' ' + n); st().stock[k] = keep; }
     if (lost.length) setTimeout(() => UI.toast(T('Испортилось за ночь: ', 'Spoiled overnight: ') + lost.join(', ')), 600);
   }
 
@@ -113,7 +113,7 @@ const CAFE = (() => {
   /* ---------- окна рынка и меню ---------- */
   function market() {
     const o = UI.overlayEl('market'); G.paused = true;
-    const rows = PANTRY.map(k => `<div class="mk"><span>${NAME(k)}</span><span class="n">${count(k)}</span><button data-k="${k}">+5 ${T('за', 'for')} ${PRICE[k] * 5} ₽</button></div>`).join('');
+    const keys = typeof WORLD !== 'undefined' ? [...new Set([...PANTRY, ...WORLD.openKeys()])] : PANTRY; const rows = keys.map(k => `<div class="mk"><span>${NAME(k)}</span><span class="n">${count(k)}</span><button data-k="${k}">+5 ${T('за', 'for')} ${PRICE[k] * 5} ₽</button></div>`).join('');
     o.innerHTML = `<div class="card set-card wide"><h2>${T('Рынок', 'Market')}</h2><p class="sub">${T('В кассе', 'In the till')}: <b id="mkm">${st().money}</b> ₽. ${T('Продукты свежие три дня.', 'Food stays fresh for three days.')}</p><div class="grid">${rows}</div><div class="row"></div></div>`;
     o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = PRICE[k] * 5; if (st().money < c) { UI.toast(T('Не хватает денег', 'Not enough money')); return; } st().money -= c; addStock(k, 5); EV('buy', 5); EV('spent', c); SND.coin(); save(); refreshBadges(); market(); });
     o.querySelector('.row').appendChild(UI.button(T('Вернуться на кухню', 'Back to the kitchen'), () => { o.remove(); G.paused = false; }, 'big'));
@@ -128,7 +128,7 @@ const CAFE = (() => {
   }
   function buildTabs() {
     tabs?.remove(); tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('aria-label', T('Кафе', 'Cafe'));
-    for (const [lbl, fn] of [[T('Рынок · R', 'Market · R'), market], [T('Меню · M', 'Menu · M'), menuEdit], [T('Зал · Tab', 'Hall · Tab'), () => toggleHall()], [T('Повар · P', 'Chef · P'), () => PROG.book()]]) tabs.appendChild(UI.button(lbl, () => { if (!G.paused || hallOn) fn(); }, 'tab'));
+    for (const [lbl, fn] of [[T('Рынок · R', 'Market · R'), market], [T('Меню · M', 'Menu · M'), menuEdit], [T('Зал · Tab', 'Hall · Tab'), () => toggleHall()], [T('Повар · P', 'Chef · P'), () => PROG.book()], [T('Мир · G', 'World · G'), () => WORLD.panel()]]) tabs.appendChild(UI.button(lbl, () => { if (!G.paused || hallOn) fn(); }, 'tab'));
     document.getElementById('hud').appendChild(tabs);
   }
 
@@ -167,5 +167,5 @@ const CAFE = (() => {
     if (G.beam) G.beam.alpha = w === 'sun' && ph < 2 ? .07 : 0;
   });
   function hud() { const s = st(); if (!s.stock) return ''; return `★ ${rating().toFixed(1)}  ·  ${T(['утро', 'день', 'вечер'][phase()], ['morning', 'afternoon', 'evening'][phase()])}, ${T(WEATHER[s.weather][0], WEATHER[s.weather][1]).toLowerCase()}`; }
-  return { count, addStock, rating, phase, market, menuEdit, toggleHall, hud, refreshBadges, get hallOn() { return hallOn; } };
+  return { ensure, count, addStock, rating, phase, market, menuEdit, toggleHall, hud, refreshBadges, get hallOn() { return hallOn; } };
 })();

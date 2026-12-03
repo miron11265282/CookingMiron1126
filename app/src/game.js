@@ -31,6 +31,7 @@ async function boot() {
   addEventListener('keydown', key);
   app.ticker.add(tk => frame(Math.min(.05, tk.deltaMS / 1000)));
 }
+function drawCrates() { G.crates.removeChildren(); PANTRY.forEach((k, i) => { const x = Z.pantry.x + (i % 5) * Z.pantry.cw + 48, y = Z.pantry.y + (i / 5 | 0) * Z.pantry.ch + 40; spr(crateTex(k), x, y, G.crates).scale.set(.9); }); }
 function world(e) { const r = app.canvas.getBoundingClientRect(); return { x: (e.clientX - r.left - root.x) / root.scale.x, y: (e.clientY - r.top - root.y) / root.scale.y }; }
 function fit() { const w = app.screen.width, h = app.screen.height, s = Math.min(w / W, h / H); root.scale.set(s); root.x = (w - W * s) / 2; root.y = (h - H * s) / 2; if (window.UI) UI.place(); }
 function spr(tex, x, y, layer) { const s = new PIXI.Sprite(tex); s.anchor.set(.5); s.x = x; s.y = y; (layer || L.ui).addChild(s); return s; }
@@ -42,7 +43,7 @@ function build() {
   clearTex(); ticketS = []; knobS = []; toolS = []; cardTs = [];
   bgS = spr(mkTex('bg', W, H, c => { c.translate(-W / 2, -H / 2); drawStatic(c); }), W / 2, H / 2, L.bg);
   // кладовая
-  PANTRY.forEach((k, i) => { const x = Z.pantry.x + (i % 5) * Z.pantry.cw + 48, y = Z.pantry.y + (i / 5 | 0) * Z.pantry.ch + 40; spr(crateTex(k), x, y, L.bg).scale.set(.9); });
+  G.crates = new PIXI.Container(); L.bg.addChild(G.crates); drawCrates();
   // ручки плиты
   for (const z of [Z.knobPan, Z.knobPot]) { const s = spr(mkTex('knob', 70, 70, c => { body(c, blob(0, 0, 22, 22, .06, 60, 16), PAL.knob, { k: .35, f: .2 }); c.strokeStyle = PAL.stove; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -16); c.stroke(); }), z.x, z.y, L.bg); knobS.push(s); }
   // звонок
@@ -90,7 +91,7 @@ function newOrder() {
   const st = G.st, tutorial = st.tut < TUT.length && G.orders.length === 0 && st.served === 0;
   const g = tutorial ? GUESTS[0] : GUESTS[1 + (st.gp++ % (GUESTS.length - 1))];
   let pool = RECIPES.filter(r => r.day <= st.day); const all = pool; HOOK.order.forEach(f => pool = f(pool)); if (!pool.length) pool = all;
-  const newest = pool[pool.length - 1];
+  const nd = Math.max(...pool.map(r => r.day)), nw = pool.filter(r => r.day === nd), newest = nw[Math.random() * nw.length | 0];
   const r = tutorial ? RBY.eggs : (Math.random() < .35 ? newest : pool[Math.random() * pool.length | 0]);
   return { uid: G.uid++, g, r, table: 1 + (st.table++ % 9), wish: tutorial ? null : WISH[Math.random() * WISH.length | 0] };
 }
@@ -176,8 +177,8 @@ function drop(d, p) {
   TUTOR.check();
 }
 function pourBowl(tg) {
-  const b = G.bowl, MIXABLE = ['egg', 'milk', 'flour', 'tvorog'];
-  const m = b.items.filter(i => MIXABLE.includes(i.k)), rest = b.items.filter(i => !MIXABLE.includes(i.k));
+  const b = G.bowl, mx = i => INGR[i.k]?.mx;
+  const m = b.items.filter(mx), rest = b.items.filter(i => !mx(i));
   if (m.length && tg === 'pan') { const of = {}; m.forEach(i => of[i.k] = (of[i.k] || 0) + 1); const it = mkItem('mix'); it.of = of; it.mixed = b.stir >= 1; addTo('pan', it); it.ox = 0; it.oy = 0; }
   else rest.push(...m);
   rest.forEach(i => addTo(tg, i)); G[tg].salt += b.salt; G.bowl = emptyC(); SND.pour();
@@ -208,8 +209,9 @@ function judge(r, plate) {
   let score = 100; const notes = [], used = new Set();
   const note = (k, extra = '') => notes.push(T(NOTES[k][0], NOTES[k][1]) + extra);
   for (const part of r.parts) {
-    const pi = plate.parts.findIndex((pp, i) => !used.has(i) && pp.src === part.src && (!part.mix || pp.items.some(x => x.k === 'mix')));
-    if (pi < 0) { score -= 40; note('miss', part.src === 'top' ? NAME('smetana').toLowerCase() : T(SRC[part.src] ? 'то, что из ' + { pan: 'сковороды', pot: 'кастрюли', bowl: 'миски' }[part.src] : '', 'the ' + part.src + ' part')); continue; }
+    const ok = (pp, i) => !used.has(i) && pp.src === part.src && (!part.mix || pp.items.some(x => x.k === 'mix'));
+    let pi = part.src === 'top' ? plate.parts.findIndex((pp, i) => ok(pp, i) && pp.items[0]?.k === part.need[0][0]) : -1; if (pi < 0) pi = plate.parts.findIndex(ok);
+    if (pi < 0) { score -= 40; note('miss', part.src === 'top' ? NAME(part.need[0][0]).toLowerCase() : T(SRC[part.src] ? 'то, что из ' + { pan: 'сковороды', pot: 'кастрюли', bowl: 'миски' }[part.src] : '', 'the ' + part.src + ' part')); continue; }
     used.add(pi); const pp = plate.parts[pi]; let items = pp.items.slice();
     if (part.need) for (const [k, cut, n = 1] of part.need) {
       const got = items.filter(x => x.k === k); if (got.length < n) { score -= 15; note('miss', NAME(k).toLowerCase()); }
@@ -229,7 +231,7 @@ function judge(r, plate) {
     }
     if (part.stir && pp.stir < 1) { score -= 8; note('nostir'); }
   }
-  const extraParts = plate.parts.length - used.size; if (extraParts > 0) { score -= 10 * extraParts; note('extra', T('лишнее на тарелке', 'extra stuff on the plate')); }
+  const extraParts = plate.parts.filter((pp, i) => !used.has(i) && !(pp.src === 'top' && INGR[pp.items[0]?.k]?.garnish)).length; if (extraParts > 0) { score -= 10 * extraParts; note('extra', T('лишнее на тарелке', 'extra stuff on the plate')); }
   let ds = plate.salt - r.salt; if (Math.abs(ds) <= G.mod.saltTol) ds = 0; if (ds) { score -= 10 * Math.min(3, Math.abs(ds)); note(ds < 0 ? 'salt0' : 'salt2'); }
   HOOK.judge.forEach(f => { score = f(score, r, plate, notes); });
   score = Math.max(0, score);
@@ -282,7 +284,8 @@ function refreshCard() {
   const o = G.orders[G.focus] || G.orders[0]; if (!o) return;
   const x = Z.card.x + 18; let y = Z.card.y + 14;
   const h = text(T(o.r.ru, o.r.en), x, y, 24, PAL.paperInk, L.ui, { wrap: 205 }); cardTs.push(h); y += h.height + 6;
-  steps(o.r).forEach((s, i) => { const t = text(`${i + 1}. ${s}`, x, y, 15, PAL.paperInk, L.ui, { wrap: 205 }); cardTs.push(t); y += t.height + 2; });
+  const ss = steps(o.r), fs = ss.length > 8 ? 12.5 : ss.length > 6 ? 14 : 15;
+  ss.forEach((s, i) => { const t = text(`${i + 1}. ${s}`, x, y, fs, PAL.paperInk, L.ui, { wrap: 205 }); cardTs.push(t); y += t.height + 1; });
 }
 function contTex(n) { const c = G[n]; return mkTex('ghost|' + n + '|' + c.items.map(i => i.k + i.cut).join(), 220, 200, cx => { for (const it of c.items.slice(0, 6)) { cx.save(); cx.translate(it.ox * .7, it.oy * .7); cx.scale(.6, .6); drawIn(cx, it); cx.restore(); } }); }
 
