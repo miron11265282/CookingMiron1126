@@ -2,7 +2,7 @@ name: Build game
 on:
   workflow_dispatch:
     inputs:
-      tag: { description: 'Release tag', default: 'v0.5.0' }
+      tag: { description: 'Release tag', default: 'v0.6.0' }
 permissions:
   contents: write
 jobs:

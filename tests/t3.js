@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGE ' + e.message));
-  await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ tut: 9, day: 3, served: 3, money: 500 })); });
+  await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ story: { ch: 0, base: {}, seen: {}, gr: [], end: {}, off: 1 }, tut: 9, day: 3, served: 3, money: 500 })); });
   await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('#menu');
   await p.click('#menu .btn.big'); await p.waitForTimeout(700);
   const sc = (x, y) => p.evaluate(([x, y]) => { const r = app.canvas.getBoundingClientRect(); return [r.left + root.x + x * root.scale.x, r.top + root.y + y * root.scale.y]; }, [x, y]);

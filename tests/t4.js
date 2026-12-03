@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGE ' + e.message));
-  await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ tut: 9, day: 3, served: 3, money: 500 })); });
+  await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ story: { ch: 0, base: {}, seen: {}, gr: [], end: {}, off: 1 }, tut: 9, day: 3, served: 3, money: 500 })); });
   await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('#menu');
   await p.click('#menu .btn.big'); await p.waitForTimeout(1500);
   if ((await p.evaluate(() => RADIO.tracks.length)) < 10) errs.push('few tracks');

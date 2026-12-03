@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push('PAGE ' + e.stack.split('\n').slice(0, 3).join(' | ')));
-  await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ tut: 9, day: 4, served: 30, stars3: 6, money: 5000, xp: 700 })); });
+  await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ story: { ch: 0, base: {}, seen: {}, gr: [], end: {}, off: 1 }, tut: 9, day: 4, served: 30, stars3: 6, money: 5000, xp: 700 })); });
   await p.goto('http://localhost:8765/index.html'); await p.waitForSelector('#menu');
   await p.click('#menu .btn.big'); await p.waitForTimeout(800);
   if ((await p.evaluate(() => PROG.totalDecor)) < 200) errs.push('decor < 200');
