@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CookingMiron1126: уютная игра про готовку</title>
+<meta name="description" content="Уютная игра про готовку: бабушкино кафе, русские блюда, готовка мышью, без таймеров.">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#21160f;--paper:#efdcae;--wall:#2f4a3a;--grout:#223629;--wood:#6b4128;--tomato:#d8402b;--mustard:#f2a516;--cream:#f6e9cf}
+*{box-sizing:border-box}
+body{margin:0;font-family:Neucha,system-ui,sans-serif;color:var(--ink);background:var(--wood);font-size:21px;line-height:1.45}
+.wall{background-color:var(--wall);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:58px 58px;border-bottom:6px solid var(--ink);padding:56px 24px 72px}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+h1{font-weight:400;font-size:clamp(52px,8vw,104px);line-height:1;margin:0;color:var(--cream);text-shadow:4px 5px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 3px 0 var(--ink);transform:rotate(-1.5deg)}
+.lead{color:var(--cream);font-size:26px;max-width:30ch;margin:20px 0 28px}
+.icon{width:200px;height:200px;filter:drop-shadow(10px 14px 0 rgba(0,0,0,.35))}
+.dl{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{font:inherit;font-size:26px;text-decoration:none;color:#fff6e0;background:var(--tomato);border:4px solid var(--ink);border-radius:14px 4px 16px 6px/6px 16px 4px 14px;box-shadow:6px 7px 0 var(--ink);padding:10px 24px;display:inline-block}
+.btn:hover{transform:translate(2px,2px);box-shadow:4px 5px 0 var(--ink)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--mustard);outline-offset:4px}
+.small{color:#e9d8bb;font-size:18px;margin-top:14px}
+main{padding:56px 24px 80px;background-image:repeating-linear-gradient(90deg,transparent 0 278px,rgba(63,36,20,.6) 278px 280px)}
+.shot{display:block;width:100%;border:5px solid var(--ink);border-radius:10px;box-shadow:14px 18px 0 rgba(25,12,4,.45);transform:rotate(.4deg);margin-bottom:56px}
+.card{background:var(--paper);border:4px solid var(--ink);border-radius:18px 6px 22px 8px/8px 20px 6px 18px;box-shadow:12px 16px 0 rgba(25,12,4,.38);padding:30px 38px;background-image:repeating-linear-gradient(0deg,transparent 0 33px,rgba(63,111,143,.18) 33px 34px)}
+.card h2{font-weight:400;font-size:40px;color:var(--tomato);margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
+.card ul{margin:0;padding-left:1.1em}
+.card li{margin:6px 0}
+.dishes{transform:rotate(-1deg)}
+.dishes ol{columns:2;margin:0;padding-left:1.3em}
+footer{background:var(--ink);color:#e9d8bb;padding:22px 24px;font-size:18px}
+footer a{color:var(--mustard)}
+@media (max-width:760px){header,.cols{grid-template-columns:1fr}.icon{width:120px;height:120px}.dishes ol{columns:1}}
+@media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wall"><div class="wrap">
+  <header>
+    <div>
+      <h1>CookingMiron1126</h1>
+      <p class="lead">Бабушкино кафе в маленьком городе. Режь, жарь, вари и корми гостей. Никто не торопит.</p>
+      <div class="dl">
+        <a class="btn" href="https://github.com/miron11265282/CookingMiron1126/releases/latest/download/CookingMiron1126-Setup.exe">Скачать для Windows</a>
+        <a class="btn alt" href="https://github.com/miron11265282/CookingMiron1126/releases/latest">Mac и Linux</a>
+      </div>
+      <p class="small">Версия 0.1. Бесплатно, без рекламы и доната.</p>
+    </div>
+    <img class="icon" src="img/icon.png" alt="Иконка игры: сковородка с глазуньей" width="200" height="200">
+  </header>
+</div></div>
+<main><div class="wrap">
+  <img class="shot" src="img/kitchen.jpg" alt="Кухня в игре: сковорода с яичницей, кастрюля, доска, кладовая с продуктами и гость в окошке раздачи" width="1600" height="900" loading="lazy">
+  <div class="cols">
+    <section class="card">
+      <h2>Как готовить</h2>
+      <ul>
+        <li>Нож режет проведением мыши. Чем больше разрезов, тем мельче кусочки.</li>
+        <li>Огонь крутишь ручкой плиты. Яичница румянится, суп закипает, масло шипит.</li>
+        <li>Тесто взбиваешь кругами венчика, суп мешаешь ложкой.</li>
+        <li>Соль щепотками, пробуешь ложкой: «пресновато» или «в самый раз».</li>
+        <li>Гость ставит звёзды за вкус, прожарку и соль и оставляет чаевые.</li>
+      </ul>
+    </section>
+    <section class="card dishes">
+      <h2>Бабушкина тетрадь</h2>
+      <ol>
+        <li>Яичница с помидорами</li><li>Жареная картошка</li><li>Салат с огурцами</li><li>Омлет</li><li>Пельмени</li>
+        <li>Блины</li><li>Сырники</li><li>Гречка с грибами</li><li>Щи</li><li>Борщ</li>
+      </ol>
+    </section>
+  </div>
+</div></main>
+<footer><div class="wrap">Игра Miron1126. Код и рисунки сделаны вручную, без ИИ-картинок. <a href="https://github.com/miron11265282/CookingMiron1126">GitHub</a></div></footer>
+</body>
+</html>

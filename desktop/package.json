@@ -1,0 +1,31 @@
+{
+  "name": "cookingmiron1126",
+  "productName": "CookingMiron1126",
+  "version": "0.1.0",
+  "description": "CookingMiron1126 — уютная кухня бабушкиного кафе",
+  "author": "Miron1126",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage deb --x64 --publish never"
+  },
+  "dependencies": { "electron-updater": "^6.3.9" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "com.miron1126.cooking",
+    "productName": "CookingMiron1126",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "publish": [{ "provider": "github", "owner": "miron11265282", "repo": "CookingMiron1126" }],
+    "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true,
+      "shortcutName": "CookingMiron1126", "artifactName": "CookingMiron1126-Setup.exe", "installerLanguages": ["ru_RU", "en_US"], "language": "1049", "runAfterFinish": true
+    },
+    "portable": { "artifactName": "CookingMiron1126-Portable.exe" },
+    "mac": { "icon": "build/icon.png", "category": "public.app-category.simulation-games", "artifactName": "CookingMiron1126-${arch}.${ext}" },
+    "linux": { "icon": "build/icon.png", "category": "Game", "artifactName": "CookingMiron1126.${ext}" }
+  }
+}
