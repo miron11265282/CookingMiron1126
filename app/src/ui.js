@@ -86,7 +86,7 @@ window.UI = (() => {
       <div class="row"></div></div>`;
     o.querySelector('.row').appendChild(btn(T('Открыть кафе утром', 'Open the cafe in the morning'), () => { close('dayend'); nextDay(); }, 'big'));
   }
-  function toast(s) { const t = el('div', 'toast', s); t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
+  function toast(s) { const t = el('div', 'toast', s); t.style.marginTop = Math.min(4, hud.querySelectorAll('.toast').length) * 50 + 'px'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
   function init() { hud = $('#hud'); place(); addEventListener('resize', () => setTimeout(place, 0)); setInterval(place, 500); }
   return { overlayEl: overlay, button: btn, init, menu, settings, pause, togglePause, hint, verdict, dayEnd, toast, place };
 })();
