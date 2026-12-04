@@ -53,6 +53,7 @@ window.UI = (() => {
       <div class="row"></div></div>`;
     o.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { st.lang = LANG = b.dataset.l; save(); rebuild(); settings(); });
     o.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.q = Q = +b.dataset.q; save(); rebuild(); settings(); });
+    (HOOK.settings || []).forEach(f => f(o.querySelector('.card'), settings));
     o.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st.guide = b.dataset.g === '1'; save(); settings(); });
     o.querySelector('#vol').oninput = e => { st.vol = SND.vol = +e.target.value; save(); };
     o.querySelector('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -91,7 +92,8 @@ window.UI = (() => {
       <div class="row"></div></div>`;
     o.querySelector('.row').appendChild(btn(T('Открыть кафе утром', 'Open the cafe in the morning'), () => { close('dayend'); nextDay(); }, 'big'));
   }
-  function toast(s) { const t = el('div', 'toast', s); t.style.marginTop = Math.min(4, hud.querySelectorAll(".toast").length) * 44 + 'px'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
+  function toast(s) { let box = document.getElementById('toasts'); if (!box || !box.isConnected) { box = el('div', '', ''); box.id = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); hud.appendChild(box); }
+    const t = el('div', 'toast', s); box.appendChild(t); while (box.children.length > 4) box.firstElementChild.remove(); setTimeout(() => t.remove(), 5000); }
   function init() { hud = $('#hud'); place(); addEventListener('resize', () => setTimeout(place, 0)); setInterval(place, 500); }
   return { overlayEl: overlay, button: btn, init, menu, settings, pause, togglePause, hint, verdict, dayEnd, toast, place };
 })();

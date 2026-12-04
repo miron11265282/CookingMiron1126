@@ -277,7 +277,7 @@ const WORLD = (() => {
     try {
       const url = await app.renderer.extract.base64({ target: app.stage, frame: new PIXI.Rectangle(0, 0, app.screen.width, app.screen.height) });
       const a = document.createElement('a'); st().photos = (st().photos || 0) + 1; a.download = `CookingMiron1126-${st().photos}.png`; a.href = url; a.click();
-      SND.pop?.(); EV('photo');
+      SND.pop?.(); EV('photo'); if (typeof KITCHEN !== 'undefined') KITCHEN.addPhoto(url, G.orders[0]?.r);
       const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 500);
     } finally { hud.style.visibility = ''; }
     UI.toast(T('Фото сохранено', 'Photo saved'));

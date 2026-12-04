@@ -1,6 +1,6 @@
 // 1.4: задания дня (3), задание недели, серия дней и мастерство блюд.
 const QUESTS = (() => {
-  const st = () => G.st, q = () => (st().q = st().q || { day: 0, list: [], week: null, streak: 0, lastFull: 0, mast: {} });
+  const st = () => G.st, q = () => (st().tasks = st().tasks || { day: 0, list: [], week: null, streak: 0, lastFull: 0, mast: {} });
   const off = () => st().tut < TUT.length || G.mode;
   const POOL = [
     { id: 'perf', n: [3, 4, 5], ru: n => `Подать ${n} идеальных блюда`, en: n => `Serve ${n} perfect dishes`, on: (o, j) => j.stars === 3 },
@@ -63,6 +63,7 @@ const QUESTS = (() => {
       SND.coin?.(); EV('task'); save(); badge(); panel();
     });
     o.querySelector('.card > .row').appendChild(UI.button(T('Вернуться на кухню', 'Back to the kitchen'), () => { o.remove(); G.paused = false; }, 'big'));
+    if (typeof KITCHEN !== 'undefined') o.querySelector('.card > .row').appendChild(UI.button(T('Улучшить кухню (U)', 'Upgrade the kitchen (U)'), () => { o.remove(); KITCHEN.panel(); }));
   }
   PROG.A.push({ id: 'task1', ru: 'Первое задание', en: 'First task', test: s => (s.ev || {}).task >= 1, hidden: false }, { id: 'task30', ru: '30 заданий', en: '30 tasks', test: s => (s.ev || {}).task >= 30, hidden: false }, { id: 'critic', ru: 'Критик в восторге', en: 'The critic loved it', test: s => (s.evt || {}).plaques >= 1, hidden: false }, { id: 'rush', ru: 'Час пик', en: 'Rush hour', test: s => (s.ev || {}).rush >= 1, hidden: false }, { id: 'combo5', ru: 'Серия ×5', en: 'Streak ×5', test: s => (s.bestCombo || 0) >= 5, hidden: false }, { id: 'combo10', ru: 'Серия ×10', en: 'Streak ×10', test: s => (s.bestCombo || 0) >= 10, hidden: true });
   return { panel, rollDay, badge, POOL };

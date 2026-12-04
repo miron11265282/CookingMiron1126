@@ -19,7 +19,7 @@ const DISHES = process.argv.slice(2).length ? process.argv.slice(2) : ['potato',
     await p.evaluate(id => { const o = G.orders[G.focus || 0]; o.r = RBY[id]; for (const n of ['pan', 'pot', 'bowl']) Object.assign(G[n], { items: [], heat: 0, salt: 0, stir: 0 }); G.board.length = 0; G.plate = { parts: [], salt: 0 }; G.mod.fry = 3; G.mod.boil = 3; PANTRY.splice(0, PANTRY.length, ...new Set([...PANTRY, ...RBY[id].parts.flatMap(pt => [...(pt.need || []).map(n => n[0]), ...(pt.mix || [])])])); }, id);
     let last = '', same = 0, steps = 0, ok = false; const log = [];
     while (steps++ < 300) {
-      const h = await p.evaluate(() => { const n = GUIDE.next(); return n && { text: n.text, at: n.at, tool: n.tool }; });
+      const h = await p.evaluate(() => { const n = GUIDE.next(); return n && { text: n.text, at: n.at, tool: n.tool }; }); if (process.env.DBG) console.error(h && h.text, await p.evaluate(() => JSON.stringify([G.pot.heat, G.pot.boil.toFixed(2), G.pot.items.map(i => i.a.toFixed(2)), G.paused, G.mod.boil])));
       if (!h) { errs.push(id + ': no hint'); break; }
       if (h.text === last) same++; else { same = 0; last = h.text; log.push(h.text); }
       if (same > (/жди|подожди/.test(h.text) ? 90 : 25)) { errs.push(id + ': stuck on ' + h.text + ' | ' + log.join(' > ')); break; }

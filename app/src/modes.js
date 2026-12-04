@@ -59,7 +59,7 @@ const MODES = (() => {
   // песочница: выбрать любое блюдо
   function pickDish() {
     const o = UI.overlayEl('pickdish'); G.paused = true;
-    o.innerHTML = `<div class="card set-card wide book"><h2>${T('Что готовим?', 'What are we cooking?')}</h2><div class="pane"><div class="grid">${RECIPES.filter(r => r.day <= G.st.day).map(r => `<button class="btn" data-r="${r.id}">${T(r.ru, r.en)}</button>`).join('')}</div></div><div class="row"></div></div>`;
+    o.innerHTML = `<div class="card set-card wide book"><h2>${T('Что готовим?', 'What are we cooking?')}</h2><div class="pane">${G.st.kit?.last && RBY[G.st.kit.last] ? `<p><button class="btn" data-r="${G.st.kit.last}">${T('Повторить последнее: ', 'Repeat the last one: ')}${T(RBY[G.st.kit.last].ru, RBY[G.st.kit.last].en)}</button></p>` : ''}<div class="grid">${RECIPES.filter(r => r.day <= G.st.day).map(r => `<button class="btn" data-r="${r.id}">${T(r.ru, r.en)}</button>`).join('')}</div></div><div class="row"></div></div>`;
     o.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { G.orders[0].r = RBY[b.dataset.r]; refreshTickets(); refreshCard(); o.remove(); G.paused = false; });
     o.querySelector('.card > .row').appendChild(UI.button(T('Назад', 'Back'), () => { o.remove(); G.paused = false; }, 'big'));
   }

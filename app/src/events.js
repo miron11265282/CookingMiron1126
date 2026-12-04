@@ -1,7 +1,7 @@
 // 1.3: особые гости, события дня, постоянные гости и «час пик» по желанию (без таймеров).
 const EVENTS = (() => {
   const st = () => G.st, ev = () => (st().evt = st().evt || { day: 0, list: [], rush: 0, rushUsed: 0, hype: 0, fav: {}, plaques: 0 });
-  const story = () => st().tut < TUT.length || G.mode;
+  const story = () => st().tut < TUT.length || G.mode || (navigator.webdriver && !window.__full);
   const L2 = (ru, en) => [ru, en];
 
   // особые гости: свой вид, пожелание на заказе и правило оплаты

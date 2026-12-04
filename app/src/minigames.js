@@ -105,12 +105,28 @@ const MINI = (() => {
     nextIt(); requestAnimationFrame(render); rec().played++; m.o.addEventListener('remove', () => run = false);
   }
 
+  /* ---------- угадай специю по запаху ---------- */
+  const SMELL = [['cinnamon', 'Сладкий, тёплый, как бабушкина шарлотка', 'Sweet and warm, like grandma’s apple pie'], ['ginger', 'Острый и свежий, щиплет нос', 'Sharp and fresh, tickles the nose'], ['garlic', 'Резкий, после него все знают, что ты ел', 'Pungent, everyone knows you ate it'], ['mint', 'Холодок, как от зубной пасты', 'A cool breeze, like toothpaste'], ['basil', 'Пахнет летом и пиццей', 'Smells like summer and pizza'], ['chili', 'Жжёт уже от запаха', 'Burns just from the smell'], ['parsley', 'Свежая зелень с грядки', 'Fresh greens from the garden'], ['cocoa', 'Шоколадный и чуть горький', 'Chocolatey and a bit bitter'], ['lemon', 'Кислый и яркий, сводит скулы', 'Sour and bright, makes you wince'], ['honey', 'Липкое лето и цветы', 'Sticky summer and flowers']];
+  function spice() {
+    G.paused = true; const o = UI.overlayEl('spice'); let round = 0, good = 0;
+    const close = () => { o.remove(); G.paused = false; };
+    function show() {
+      if (round >= 5) { const best = Math.max(rec().spice || 0, good); rec().spice = best; const pay = good * 20; st().money += pay; if (good === 5) EV('spice5'); save();
+        o.innerHTML = `<div class="card set-card"><h2>${T('Угадай специю', 'Guess the spice')}</h2><p>${T(`Угадано ${good} из 5. Награда ${pay} ₽.`, `Guessed ${good} of 5. Reward ${pay} ₽.`)}</p><div class="row"></div></div>`; o.querySelector('.row').appendChild(UI.button(T('Вернуться на кухню', 'Back to the kitchen'), close, 'big')); return; }
+      const pool = SMELL.slice().sort(() => Math.random() - .5).slice(0, 3), ans = pool[Math.random() * 3 | 0];
+      o.innerHTML = `<div class="card set-card"><h2>${T('Угадай специю', 'Guess the spice')} ${round + 1}/5</h2><p class="sub">${T('Закрой глаза и понюхай баночку:', 'Close your eyes and sniff the jar:')}</p><p><b>«${T(ans[1], ans[2])}»</b></p><div class="list">${pool.map(p => `<div class="mk"><span>${NAME(p[0])}</span><button data-k="${p[0]}">${T('Это оно', 'This one')}</button></div>`).join('')}</div><p class="res" aria-live="polite"></p><div class="row"></div></div>`;
+      o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const ok = b.dataset.k === ans[0]; if (ok) { good++; SND.coin?.(); } else SND.trash?.(); o.querySelector('.res').textContent = ok ? T('Верно!', 'Right!') : T('Нет, это ', 'No, it’s ') + NAME(ans[0]).toLowerCase(); o.querySelectorAll('[data-k]').forEach(x => x.disabled = true); round++; setTimeout(show, 900); });
+      o.querySelector('.row').appendChild(UI.button(T('Хватит', 'Stop'), close));
+    }
+    show(); rec().played++;
+  }
+
   /* ---------- меню мини-игр ---------- */
   function panel() {
     const o = UI.overlayEl('minis'); G.paused = true;
-    const L2 = [['chop', T('Нарезка на рекорд', 'Chopping record'), T('Десять продуктов, режь как можно быстрее.', 'Ten items, slice as fast as you can.')], ['lepka', T('Лепка пельменей', 'Dumplings'), T('Защипни края. Пельмени идут на склад.', 'Pinch the edges. Dumplings go to stock.')], ['roll', T('Раскатка теста', 'Rolling dough'), T('Раскатай лист скалкой. Тесто идёт на склад.', 'Roll a sheet. Dough goes to stock.')], ['decorate', T('Украсить десерт', 'Decorate a dessert'), T('Когда десерт на тарелке: крем за чаевые.', 'When a dessert is on the plate: cream for tips.')]];
+    const L2 = [['chop', T('Нарезка на рекорд', 'Chopping record'), T('Десять продуктов, режь как можно быстрее.', 'Ten items, slice as fast as you can.')], ['lepka', T('Лепка пельменей', 'Dumplings'), T('Защипни края. Пельмени идут на склад.', 'Pinch the edges. Dumplings go to stock.')], ['roll', T('Раскатка теста', 'Rolling dough'), T('Раскатай лист скалкой. Тесто идёт на склад.', 'Roll a sheet. Dough goes to stock.')], ['decorate', T('Украсить десерт', 'Decorate a dessert'), T('Когда десерт на тарелке: крем за чаевые.', 'When a dessert is on the plate: cream for tips.')], ['spice', T('Угадай специю', 'Guess the spice'), T('Пять баночек по запаху. 20 ₽ за каждую.', 'Five jars by smell. 20 ₽ each.')]];
     o.innerHTML = `<div class="card set-card wide"><h2>${T('Мини-игры', 'Mini-games')}</h2><p class="sub">${T('Ещё блины: переверни блин лопаткой и нажми на сковороду, когда жёлтое кольцо совпадёт с зелёным.', 'Also pancakes: flip with the spatula and click the pan when the yellow ring meets the green one.')}</p><div class="list">${L2.map(([k, n, d]) => `<div class="mk"><span><b>${n}</b><br><small>${d}</small></span><button data-g="${k}">${T('Играть', 'Play')}</button></div>`).join('')}</div><div class="row"></div></div>`;
-    o.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { o.remove(); ({ chop, lepka, roll, decorate })[b.dataset.g](); });
+    o.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { o.remove(); ({ chop, lepka, roll, decorate, spice })[b.dataset.g](); });
     o.querySelector('.card > .row').appendChild(UI.button(T('Вернуться на кухню', 'Back to the kitchen'), () => { o.remove(); G.paused = false; }, 'big'));
   }
   // кнопка «Украсить» у тарелки, когда на ней десерт
@@ -120,7 +136,7 @@ const MINI = (() => {
     if (!deco || !deco.isConnected) { deco = document.createElement('button'); deco.id = 'decobtn'; deco.className = 'btn'; deco.textContent = T('Украсить', 'Decorate'); deco.onclick = decorate; hud.appendChild(deco); }
     const o = G.orders[G.focus || 0]; deco.hidden = !(o && !G.paused && G.plate.parts.length && !G.plate.deco && (o.r.cu === 'ds' || /торт|пирож|блин|сырник|медовик/i.test(o.r.ru)));
   });
-  PROG.A.push({ id: 'toss', ru: 'Блин в полёте', en: 'Pancake in the air', test: s => (s.ev || {}).toss >= 1 }, { id: 'lepka', ru: 'Лепщик пельменей', en: 'Dumpling maker', test: s => (s.ev || {}).lepka >= 10 }, { id: 'chop', ru: 'Ловкий нож', en: 'Quick knife', test: s => (s.mini || {}).chop && s.mini.chop < 25 }, { id: 'cake', ru: 'Кондитер', en: 'Pastry artist', test: s => (s.ev || {}).decor_cake >= 5 });
+  PROG.A.push({ id: 'toss', ru: 'Блин в полёте', en: 'Pancake in the air', test: s => (s.ev || {}).toss >= 1 }, { id: 'lepka', ru: 'Лепщик пельменей', en: 'Dumpling maker', test: s => (s.ev || {}).lepka >= 10 }, { id: 'chop', ru: 'Ловкий нож', en: 'Quick knife', test: s => (s.mini || {}).chop && s.mini.chop < 25 }, { id: 'cake', ru: 'Кондитер', en: 'Pastry artist', test: s => (s.ev || {}).decor_cake >= 5 }, { id: 'nose', ru: 'Тонкий нюх', en: 'A fine nose', test: s => (s.ev || {}).spice5 >= 1 });
   HOOK.key.push(e => { if (e.code === 'KeyY' && !G.paused) { panel(); return true; } return false; });
-  return { panel, chop, lepka, roll, decorate };
+  return { panel, chop, lepka, roll, decorate, spice };
 })();

@@ -2,8 +2,9 @@
 // подписи при наведении, полка с крупными подписанными кнопками.
 const GUIDE = (() => {
   const st = () => G.st, on = () => st().guide !== false;
+  const ru = (v, k, tail) => NAME_ACC[k] ? `${v} ${NAME_ACC[k]} ${tail}`.trim() : `${v} ${tail}: ${NAME(k).toLowerCase()}`.replace('  ', ' ');
   const acc = k => T(NAME_ACC[k] || NAME(k).toLowerCase(), INGR[k]?.en.toLowerCase() || k);
-  const W0 = { pan: ['в сковороду', 'into the pan'], pot: ['в кастрюлю', 'into the pot'], bowl: ['в миску', 'into the bowl'], fryer: ['во фритюр', 'into the fryer'], oven: ['в духовку', 'into the oven'], grill: ['на гриль', 'onto the grill'] };
+  const W0 = { pan: ['в сковороду', 'into the pan'], pot: ['в кастрюлю', 'into the pot'], bowl: ['в миску', 'into the bowl'], fryer: ['во фритюр', 'into the fryer'], oven: ['в духовку', 'into the oven'], grill: ['на гриль', 'onto the grill'], blender: ['в блендер', 'into the blender'], coffee: ['в кофемашину', 'into the coffee machine'] };
   const where = new Proxy(W0, { get: (o, k) => { const s = G.st.stn; return o[k === 'pot' && s ? s.a : k === 'pan' && s ? s.b : k] || o[k]; } });
   const TOOLN = [['Нож', 'Knife'], ['Лопатка', 'Spatula'], ['Ложка', 'Spoon'], ['Венчик', 'Whisk'], ['Соль', 'Salt'], ['Рука', 'Hand']];
   const toolP = i => ({ x: Z.tray.x + i * Z.tray.dx, y: Z.tray.y, r: 42 });
@@ -34,11 +35,11 @@ const GUIDE = (() => {
       const inC = has(k); if (inC.length >= n) continue;
       if (cut) {
         const b = G.board.find(x => x.k === k && !x.hidden);
-        if (!b) return S(`Возьми ${acc(k)} и положи на доску`, `Drag ${acc(k)} onto the board`, crateP(k), 5);
-        if (b.cut < cut) return S(`Нарежь ${acc(k)} ножом: ещё ${cut - b.cut}`, `Slice the ${acc(k)}: ${cut - b.cut} more`, { x: b.x, y: b.y, r: 60 }, 0);
-        return S(`Перенеси ${acc(k)} ${T(...where[todo.src])}`, `Move the ${acc(k)} ${where[todo.src][1]}`, { x: b.x, y: b.y, r: 60 }, 5);
+        if (!b) return S(ru('Возьми', k, 'и положи на доску'), `Drag ${acc(k)} onto the board`, crateP(k), 5);
+        if (b.cut < cut) return S(NAME_ACC[k] ? `Нарежь ${NAME_ACC[k]} ножом: ещё ${cut - b.cut}` : `Нарежь ножом (${NAME(k).toLowerCase()}): ещё ${cut - b.cut}`, `Slice the ${acc(k)}: ${cut - b.cut} more`, { x: b.x, y: b.y, r: 60 }, 0);
+        return S(ru('Перенеси', k, where[todo.src][0]), `Move the ${acc(k)} ${where[todo.src][1]}`, { x: b.x, y: b.y, r: 60 }, 5);
       }
-      return S(`Положи ${acc(k)} ${T(...where[todo.src])}`, `Put ${acc(k)} ${where[todo.src][1]}`, crateP(k) || contP(todo.src), 5);
+      return S(ru('Положи', k, where[todo.src][0]), `Put ${acc(k)} ${where[todo.src][1]}`, crateP(k) || contP(todo.src), 5);
     }
     if (todo.cook) {
       const knob = todo.src === 'pot' ? Z.knobPot : todo.src === 'pan' ? Z.knobPan : null;
@@ -68,7 +69,7 @@ const GUIDE = (() => {
     if ((t % .25) < dt || !show) cur = show ? next() : null;
     ring.clear(); const pl = ensurePill();
     if (!cur || !cur.at) { pl.hidden = true; return; }
-    const key = cur.text; if (key !== lastKey) { lastKey = key; idle = 0; pl.textContent = cur.text; pl.classList.remove('pop'); void pl.offsetWidth; pl.classList.add('pop'); }
+    const key = cur.text; if (key !== lastKey) { lastKey = key; idle = 0; pl.textContent = typeof KITCHEN !== 'undefined' ? KITCHEN.voice(cur.text, cur.text.length) : cur.text; pl.classList.remove('pop'); void pl.offsetWidth; pl.classList.add('pop'); }
     idle += dt;
     const a = cur.at, pulse = 1 + Math.sin(t * 5) * .06, strong = Math.min(1, .45 + idle / 6);
     ring.circle(a.x, a.y, a.r * pulse).stroke({ width: 5, color: 0xf2a516, alpha: strong });
@@ -117,7 +118,7 @@ const GUIDE = (() => {
     if (isIn(p, Z.knobPot)) return T('Огонь под кастрюлей: ', 'Pot heat: ') + T(...HEAT[G.pot.heat]) + T('. Нажми, чтобы прибавить', '. Click to turn up');
     if (isIn(p, Z.bell)) return T('Звонок: подать блюдо', 'Bell: serve the dish');
     const k = crateAt(p); if (k && INGR[k]) return NAME(k) + (typeof CAFE !== 'undefined' && CAFE.count ? ` · ${CAFE.count(k)} ${T('шт.', 'left')}` : '');
-    const n = target(p); return n ? T(...{ pan: ['Сковорода', 'Pan'], pot: ['Кастрюля', 'Pot'], bowl: ['Миска', 'Bowl'], plate: ['Тарелка', 'Plate'], bin: ['Мусор', 'Bin'], board: ['Разделочная доска', 'Cutting board'] }[n]) : '';
+    const n = target(p); const sa = G.st.stn?.a; if (n === 'pot' && sa && sa !== 'pot' && typeof STATIONS !== 'undefined') return T(STATIONS.INFO[sa].ru, STATIONS.INFO[sa].en); return n ? T(...{ pan: ['Сковорода', 'Pan'], pot: ['Кастрюля', 'Pot'], bowl: ['Миска', 'Bowl'], plate: ['Тарелка', 'Plate'], bin: ['Мусор', 'Bin'], board: ['Разделочная доска', 'Cutting board'] }[n]) : '';
   }
   HOOK.move.push(p => {
     if (!tip || !tip.isConnected) { tip = document.createElement('div'); tip.id = 'tip'; document.getElementById('hud').appendChild(tip); }
@@ -136,6 +137,7 @@ const GUIDE = (() => {
     note: '<path d="M6 3h11l3 3v15H6z"/><path d="M9 9h8M9 13h8M9 17h5"/>',
     online: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
     radio: '<rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="15" cy="14" r="3"/><path d="M7 12h3M7 16h3M8 8l9-5"/>',
+    tasks: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 13l1.5 1.5L12 12M14 8h3M14 13h3M8 18h9"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5"/>'
   };
   const has = n => typeof window[n] !== 'undefined';
@@ -145,14 +147,14 @@ const GUIDE = (() => {
     const items = [
       ['market', 'Рынок', 'Market', 'R', () => CAFE.market()], ['menu', 'Меню', 'Menu', 'M', () => CAFE.menuEdit()], ['hall', 'Зал', 'Hall', 'Tab', () => CAFE.toggleHall()],
       ['book', 'Книга', 'Book', 'P', () => PROG.book()], ['world', 'Кухни', 'Cuisines', 'G', () => WORLD.panel()], ['town', 'Город', 'Town', 'C', () => CITY.panel()],
-      ['note', 'Тетрадь', 'Notebook', 'K', () => STORY.book()], ['online', 'Онлайн', 'Online', 'O', () => ONLINE.panel()], ['radio', 'Радио', 'Radio', 'B', () => RADIO.panel()],
+      ['note', 'Тетрадь', 'Notebook', 'K', () => STORY.book()], ['online', 'Онлайн', 'Online', 'O', () => ONLINE.panel()], ['tasks', 'Задания', 'Tasks', 'J', () => QUESTS.panel()],
       ['help', 'Помощь', 'Help', 'F1', () => ABOUT.keys()]
     ];
     for (const [ic, ru, en, key, fn] of items) {
       const b = UI.button(`<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[ic]}</svg><span>${T(ru, en)}</span><kbd>${key}</kbd>`, () => { if (!G.paused || (typeof CAFE !== 'undefined' && CAFE.hallOn)) { try { fn(); } catch (e) { console.warn(e); } } }, 'shelfb');
       b.dataset.k = ic; b.title = T(ru, en) + ' (' + key + ')'; nav.appendChild(b);
     }
-    document.getElementById('hud').appendChild(nav);
+    document.getElementById('hud').appendChild(nav); if (typeof QUESTS !== 'undefined') QUESTS.badge();
   }
   return { next, shelf, label, toggle(v) { st().guide = v; save(); } };
 })();

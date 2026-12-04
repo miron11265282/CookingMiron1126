@@ -14,6 +14,10 @@ const ABOUT = (() => {
     ['O', 'Онлайн', 'Online'],
     ['F', 'Фото блюда', 'Dish photo'],
     ['N', 'Выбрать блюдо в песочнице', 'Pick a dish in sandbox'],
+    ['J', 'Задания', 'Tasks'],
+    ['U', 'Кухня: улучшения, альбом, значки', 'Kitchen: upgrades, album, badges'],
+    ['7 / 8', 'Сменить прибор на правой / левой конфорке', 'Switch the right / left burner appliance'],
+    ['Y', 'Мини-игры', 'Mini-games'],
     ['F1', 'Эта подсказка', 'This help'],
     ['Esc', 'Пауза, закрыть окно', 'Pause, close a window']
   ];
