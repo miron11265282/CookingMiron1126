@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push('PAGE ' + e.stack.split('\n').slice(0, 3).join(' | ')));
   const db = { cooking_profiles: [{ id: 'u2', name: 'Аня<script>', cafe: 'Пышки у Ани', level: 3, served: 90, stars3: 40, rating: 4.6, day: 12, look: { eq: { sign: 2 } } }], cooking_scores: [{ uid: 'u2', name: 'Аня', score: 33, week: 0 }], cooking_recipes: [{ id: 7, author: 'u2', author_name: 'Аня', name: 'Пряная картошка', spec: { src: 'pan', items: [['potato', 3], ['chili', 2], ['nope', 1]], cook: 1, flip: 1, salt: 1, top: 'parsley' }, cooking_likes: [{ count: 4 }] }], cooking_reviews: [], cooking_saves: [], cooking_likes: [] };
   let down = false; const posts = [];
-  await p.route('https://rkoezslxozormipeyutc.supabase.co/**', async r => {
+  await p.route('https://zzpppkjjajuexqupcvbw.supabase.co/**', async r => {
     if (down) return r.abort();
     const u = new URL(r.request().url()), m = r.request().method();
     if (u.pathname.startsWith('/auth/v1/')) return r.fulfill({ json: { access_token: 'tok', refresh_token: 'ref', expires_in: 3600, user: { id: 'u1' } } });
