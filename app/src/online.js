@@ -1,7 +1,7 @@
 // 0.8 Онлайн (O): профиль, общий рейтинг, турнир недели, облачное сохранение, обмен рецептами, кафе друзей и отзывы, мост в Miron Hub.
 'use strict';
 const ONLINE = (() => {
-  const URL0 = 'https://rkoezslxozormipeyutc.supabase.co', KEY = 'sb_publishable_uo17vCXdPHkBC8g2pm2ocg_XQwHXVcn', AK = 'cookingmiron1126.auth';
+  const URL0 = 'https://zzpppkjjajuexqupcvbw.supabase.co', KEY = 'sb_publishable_tH5659YT99mhzk0edJhu5w_YUxSiD9r', AK = 'cookingmiron1126.auth';
   const st = () => G.st, on = () => st().online || (st().online = { name: '', auto: 1 });
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const week = () => Math.floor((Date.now() / 864e5 + 3) / 7);
