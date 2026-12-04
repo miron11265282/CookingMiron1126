@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     const u = new URL(r.request().url()), m = r.request().method();
     if (u.pathname.startsWith('/auth/v1/')) return r.fulfill({ json: { access_token: 'tok', refresh_token: 'ref', expires_in: 3600, user: { id: 'u1' } } });
     const t = u.pathname.split('/').pop();
-    if (m === 'POST') { const row = r.request().postDataJSON(); posts.push([t, row]); if (t === 'cooking_profiles') { db[t] = db[t].filter(x => x.id !== row.id); db[t].push(row); } else db[t].push(row); return r.fulfill({ status: 201, body: '' }); }
+    if (m === 'POST') { const row = r.request().postDataJSON(); posts.push([t, row]); if (t === 'cooking_profiles') { db[t] = db[t].filter(x => x.id !== row.id); db[t].push(row); } else (db[t] = db[t] || []).push(row); return r.fulfill({ status: 201, body: '' }); }
     return r.fulfill({ json: db[t] || [] });
   });
   await p.addInitScript(() => { if (!localStorage.getItem('cookingmiron1126')) localStorage.setItem('cookingmiron1126', JSON.stringify({ story: { ch: 0, base: {}, seen: {}, gr: [], end: {}, off: 1 }, tut: 9, day: 9, served: 40, stars3: 12, money: 900 })); });

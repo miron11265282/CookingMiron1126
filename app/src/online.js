@@ -5,9 +5,10 @@ const ONLINE = (() => {
   const st = () => G.st, on = () => st().online || (st().online = { name: '', auto: 1 });
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const week = () => Math.floor((Date.now() / 864e5 + 3) / 7);
-  let auth = null; try { auth = JSON.parse(localStorage.getItem(AK)); } catch (e) { }
+  // общий аккаунт всех игр Мирона (src/miron.js, копия MironHub/shared/miron.js); старый вход переезжает в него сам
+  MIRON.init({ game: 'cooking', legacy: [{ key: AK }] });
+  let auth = null;
 
-  /* ---------- вход без пароля (анонимный аккаунт Supabase) ---------- */
   async function req(path, o = {}) {
     const h = { apikey: KEY, 'Content-Type': 'application/json', ...(o.headers || {}) };
     if (auth?.access_token && !o.noAuth) h.Authorization = 'Bearer ' + auth.access_token;
@@ -15,11 +16,9 @@ const ONLINE = (() => {
     if (!r.ok) { const t = await r.text(); const e = new Error(r.status + ' ' + t.slice(0, 160)); e.status = r.status; throw e; }
     return r.status === 204 ? null : r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
   }
-  const keep = a => { auth = { ...a, exp: Date.now() + (a.expires_in || 3600) * 1000 - 60000 }; localStorage.setItem(AK, JSON.stringify(auth)); };
   async function login() {
-    if (auth?.access_token && auth.exp > Date.now()) return auth;
-    if (auth?.refresh_token) { try { keep(await req('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: auth.refresh_token }, noAuth: true })); return auth; } catch (e) { } }
-    keep(await req('/auth/v1/signup', { method: 'POST', body: { data: { game: 'cooking' } }, noAuth: true })); return auth;
+    auth = await MIRON.session(); if (!auth) { const e = new Error(MIRON.error || 'offline'); e.status = 0; throw e; }
+    return auth;
   }
   const uid = () => auth?.user?.id;
   const rest = async (path, o) => { await login(); return req('/rest/v1/' + path, o); };
@@ -36,6 +35,7 @@ const ONLINE = (() => {
       await upsert('cooking_profiles', profileRow());
       await upsert('cooking_scores', { uid: uid(), week: week(), name: on().name.slice(0, 24), score: w, updated_at: new Date().toISOString() });
       if (on().cloud) await upsert('cooking_saves', { id: uid(), data: s, updated_at: new Date().toISOString() });
+      Object.keys(s.ach || {}).forEach(id => MIRON.ach('cooking', id));
       on().last = Date.now(); save(); if (manual) UI.toast(T('Синхронизировано', 'Synced')); return true;
     } catch (e) { if (manual) UI.toast(T('Нет связи с сервером. Игра работает и без него.', 'No connection to the server. The game works without it.')); console.warn('online', e.message); return false; }
   }
@@ -78,8 +78,9 @@ const ONLINE = (() => {
         put(`<label>${T('Имя повара (видно другим)', 'Chef name (others see it)')}<input id="oname" maxlength="24" value="${esc(me.name)}" autocomplete="nickname" spellcheck="false" placeholder="${T('например, Мирон', 'e.g. Miron')}"></label>
           <label>${T('Синхронизация каждое утро', 'Sync every morning')}<span class="seg"><button data-auto="1" aria-pressed="${!!me.auto}">${T('Да', 'Yes')}</button><button data-auto="0" aria-pressed="${!me.auto}">${T('Нет', 'No')}</button></span></label>
           <label>${T('Сохранение в облаке', 'Cloud save')}<span class="seg"><button data-cloud="1" aria-pressed="${!!me.cloud}">${T('Включено', 'On')}</button><button data-cloud="0" aria-pressed="${!me.cloud}">${T('Выключено', 'Off')}</button></span></label>
-          <p class="sub">${me.last ? T('Последняя синхронизация: ', 'Last sync: ') + new Date(me.last).toLocaleString() : T('Ещё не синхронизировано.', 'Not synced yet.')} ${T('Аккаунт создаётся сам, без почты и пароля.', 'The account is created automatically, no email or password.')}</p>
-          <div class="row left"><button class="btn" id="osync">${T('Синхронизировать', 'Sync now')}</button><button class="btn" id="oload">${T('Загрузить из облака', 'Load from the cloud')}</button></div>`);
+          <p class="sub">${me.last ? T('Последняя синхронизация: ', 'Last sync: ') + new Date(me.last).toLocaleString() : T('Ещё не синхронизировано.', 'Not synced yet.')} ${T('Аккаунт создаётся сам, без почты и пароля. С почтой он общий для всех игр Мирона и Miron Hub.', 'The account is created automatically, no email or password. With an email it is shared by all of Miron’s games and Miron Hub.')}</p>
+          <div class="row left"><button class="btn" id="osync">${T('Синхронизировать', 'Sync now')}</button><button class="btn" id="oload">${T('Загрузить из облака', 'Load from the cloud')}</button><button class="btn" id="oacc">${T('Аккаунт Miron', 'Miron account')}</button></div>`);
+        pane.querySelector('#oacc').onclick = () => MIRON.panel(LANG);
         const nm = pane.querySelector('#oname'); nm.onchange = () => { me.name = nm.value.trim().slice(0, 24); save(); };
         pane.querySelectorAll('[data-auto]').forEach(b => b.onclick = () => { me.auto = +b.dataset.auto; save(); panel(); });
         pane.querySelectorAll('[data-cloud]').forEach(b => b.onclick = () => { me.cloud = +b.dataset.cloud; save(); panel(); });

@@ -1,3 +1,4 @@
+-- УСТАРЕЛО: вся схема теперь в одном месте, MironHub/supabase/migrations (применяется workflow Database). Этот файл оставлен для истории.
 -- CookingMiron1126 0.8: онлайн. Выполнить один раз в Supabase → SQL Editor. Только новые таблицы cooking_*, старые не трогает.
 create table if not exists public.cooking_profiles (
   id uuid primary key references auth.users on delete cascade,
