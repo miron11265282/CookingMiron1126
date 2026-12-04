@@ -3,7 +3,7 @@
 // журнал дня, рекорды и статистика, карточки гостей, отзывы, кот-воришка, свадьба, загадка, Новый год.
 HOOK.settings = HOOK.settings || [];
 const EXTRAS = (() => {
-  const st = () => G.st, x = () => (st().xx = st().xx || { stats: {}, guests: {}, reviews: [], log: [], gift: 0, seen11: 0 });
+  const st = () => G.st, x = () => (st().xx = Object.assign({ stats: {}, guests: {}, reviews: [], log: [], gift: 0, seen11: 0 }, st().xx || {}));
   const live = () => st().tut >= TUT.length && !G.mode;
   const calm = () => navigator.webdriver && !window.__full; // автотесты старых версий без случайностей
 

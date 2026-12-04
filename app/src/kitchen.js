@@ -2,7 +2,7 @@
 // Копилка чаевых для города, значки кухонь, фотоальбом, сезонные блюда, повтор блюда, клавиши 7/8 для приборов,
 // подсказки голосом деда Матвея, звук кухни отдельно от музыки, подсказка при первой встрече с новой механикой.
 const KITCHEN = (() => {
-  const st = () => G.st, K = () => (st().kit = st().kit || { own: {}, jar: 0, town: {}, first: {}, last: null });
+  const st = () => G.st, K = () => (st().kit = Object.assign({ own: {}, jar: 0, town: {}, first: {}, last: null }, st().kit || {}));
   const calm = () => navigator.webdriver && !window.__full;
   const UPG = {
     knife: { ru: 'Острый нож', en: 'Sharp knife', d: ['Режет сразу несколько продуктов: шире полоса ножа', 'Cuts several items at once: a wider blade path'], price: 600 },
