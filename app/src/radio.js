@@ -77,5 +77,5 @@ const RADIO = (() => {
   HOOK.key.push(e => { if (e.code === 'KeyB' && !G.paused) { panel(); return true; } return false; });
   HOOK.start.push(() => { if (!cur && station !== 'off') next(); });
   async function init() { station = G.st.station || 'kitchen'; await loadList(); await loadMine(); }
-  return { init, panel, next, setStation, get tracks() { return tracks; }, get cur() { return cur; } };
+  return { rate(v) { if (audio) audio.playbackRate = v; }, init, panel, next, setStation, get tracks() { return tracks; }, get cur() { return cur; } };
 })();

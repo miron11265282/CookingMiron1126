@@ -127,6 +127,7 @@ const CAFE = (() => {
     o.querySelector('.row').appendChild(UI.button(T('Вернуться на кухню', 'Back to the kitchen'), () => { o.remove(); G.paused = false; }, 'big'));
   }
   function buildTabs() {
+    if (typeof GUIDE !== 'undefined') return GUIDE.shelf();
     tabs?.remove(); tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('aria-label', T('Кафе', 'Cafe'));
     for (const [lbl, fn] of [[T('Рынок · R', 'Market · R'), market], [T('Меню · M', 'Menu · M'), menuEdit], [T('Зал · Tab', 'Hall · Tab'), () => toggleHall()], [T('Повар · P', 'Chef · P'), () => PROG.book()], [T('Мир · G', 'World · G'), () => WORLD.panel()], [T('Город · C', 'Town · C'), () => CITY.panel()]]) tabs.appendChild(UI.button(lbl, () => { if (!G.paused || hallOn) fn(); }, 'tab'));
     document.getElementById('hud').appendChild(tabs);

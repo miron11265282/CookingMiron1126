@@ -48,10 +48,12 @@ window.UI = (() => {
       <label>${T('Язык', 'Language')}<span class="seg"><button data-l="ru" aria-pressed="${st.lang === 'ru'}">Русский</button><button data-l="en" aria-pressed="${st.lang === 'en'}">English</button></span></label>
       <label>${T('Громкость', 'Volume')}<input type="range" min="0" max="1" step=".05" value="${st.vol}" id="vol"></label>
       <label>${T('Чёткость рисунка', 'Art sharpness')}<span class="seg"><button data-q="1" aria-pressed="${st.q === 1}">${T('Обычная', 'Normal')}</button><button data-q="2" aria-pressed="${st.q === 2}">${T('Высокая', 'High')}</button><button data-q="3" aria-pressed="${st.q === 3}">4K</button></span></label>
+      <label>${T('Подсказки на кухне', 'Kitchen hints')}<span class="seg"><button data-g="1" aria-pressed="${st.guide !== false}">${T('Вкл', 'On')}</button><button data-g="0" aria-pressed="${st.guide === false}">${T('Выкл', 'Off')}</button></span></label>
       <label>${T('Полный экран', 'Fullscreen')}<span class="seg"><button id="fs">F11</button></span></label>
       <div class="row"></div></div>`;
     o.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { st.lang = LANG = b.dataset.l; save(); rebuild(); settings(); });
     o.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.q = Q = +b.dataset.q; save(); rebuild(); settings(); });
+    o.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st.guide = b.dataset.g === '1'; save(); settings(); });
     o.querySelector('#vol').oninput = e => { st.vol = SND.vol = +e.target.value; save(); };
     o.querySelector('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     o.querySelector('.row').appendChild(btn(T('Готово', 'Done'), () => close('settings'), 'big'));
@@ -89,7 +91,7 @@ window.UI = (() => {
       <div class="row"></div></div>`;
     o.querySelector('.row').appendChild(btn(T('Открыть кафе утром', 'Open the cafe in the morning'), () => { close('dayend'); nextDay(); }, 'big'));
   }
-  function toast(s) { const t = el('div', 'toast', s); t.style.marginTop = Math.min(4, hud.querySelectorAll('.toast').length) * 50 + 'px'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
+  function toast(s) { const t = el('div', 'toast', s); t.style.marginTop = Math.min(4, hud.querySelectorAll(".toast").length) * 44 + 'px'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); hud.appendChild(t); setTimeout(() => t.remove(), 5000); }
   function init() { hud = $('#hud'); place(); addEventListener('resize', () => setTimeout(place, 0)); setInterval(place, 500); }
   return { overlayEl: overlay, button: btn, init, menu, settings, pause, togglePause, hint, verdict, dayEnd, toast, place };
 })();

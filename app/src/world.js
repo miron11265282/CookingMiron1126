@@ -228,7 +228,7 @@ const WORLD = (() => {
   /* ---------- холодильник подстраивается под заказы ---------- */
   const BASE = PANTRY.slice();
   function refreshPantry() {
-    if (st().tut < TUT.length || !Object.keys(owned()).length) { if (PANTRY.join() !== BASE.join()) { PANTRY.splice(0, PANTRY.length, ...BASE); drawCrates(); CAFE.refreshBadges(); } return; }
+    if (st().tut < TUT.length || (!Object.keys(owned()).length && !Object.keys(st().stn?.own || {}).length)) { if (PANTRY.join() !== BASE.join()) { PANTRY.splice(0, PANTRY.length, ...BASE); drawCrates(); CAFE.refreshBadges(); } return; }
     const want = [];
     for (const o of G.orders.slice(0, 3)) for (const p of o.r.parts) for (const k of [...(p.need || []).map(n => n[0]), ...(p.mix || [])]) if (!want.includes(k)) want.push(k);
     const next = want.slice(0, 15); for (const k of [...PANTRY, ...BASE]) { if (next.length >= 15) break; if (!next.includes(k)) next.push(k); }

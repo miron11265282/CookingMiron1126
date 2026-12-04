@@ -344,10 +344,10 @@ function frame(dt) {
   HOOK.frame.forEach(f => f(dt, t));
 }
 function simulate(dt) {
-  const ph = [0, .02, .045, .07][G.pan.heat];
+  const ph = [0, .03, .065, .1][G.pan.heat];
   for (const it of G.pan.items) it.a += dt * ph * G.mod.fry * (it.k === 'mix' ? .9 : 1);
-  const p = G.pot; if (p.heat) p.boil = Math.min(1.2, p.boil + dt * [0, .04, .09, .14][p.heat] * G.mod.boil); else p.boil = Math.max(0, p.boil - dt * .05);
-  if (p.boil >= 1) for (const it of p.items) it.a += dt * .022 * p.heat * G.mod.boil;
+  const p = G.pot; if (p.heat) p.boil = Math.min(1.2, p.boil + dt * [0, .06, .13, .2][p.heat] * G.mod.boil); else p.boil = Math.max(0, p.boil - dt * .05);
+  if (p.boil >= 1) for (const it of p.items) it.a += dt * .033 * p.heat * G.mod.boil;
   SND.set(G.pan.heat && G.pan.items.length ? G.pan.heat / 3 : 0, p.boil >= 1 ? p.heat / 3 : 0);
   TUTOR.tick();
 }
